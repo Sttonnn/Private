@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      // อัปเดตทันทีเมื่อ deploy ใหม่: service worker ตัวใหม่เข้าคุมหน้าเลย + ลบแคชรุ่นเก่า
+      workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true },
+      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'ชีวิตของฉัน',
+        short_name: 'ชีวิตของฉัน',
+        description: 'เป้าหมายประจำปี แจ้งเตือนประจำวัน และรวมเอกสารแผนเที่ยว',
+        lang: 'th',
+        theme_color: '#fde047',
+        background_color: '#FFFCF2',
+        display: 'standalone',
+        start_url: '/',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      }
+    })
+  ]
+})
