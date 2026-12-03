@@ -1,6 +1,6 @@
 // Edge Function "life-push": ส่งแจ้งเตือนตอนแอปปิด (Web Push) ให้ผู้ใช้แอป "ชีวิตของฉัน"
 // pg_cron เรียกทุก 5 นาที (ดู migrations/20261203000000_life_push_cron.sql) — deploy แบบ verify_jwt = false
-// ส่ง: (1) แจ้งเตือนประจำวันที่ถึงเวลาและยังไม่ได้ติ๊ก (2) วันสำคัญล่วงหน้าตามที่ตั้ง + วันจริง (3) แผนที่เริ่มพรุ่งนี้
+// ส่ง: (1) แจ้งเตือนประจำวันที่ถึงเวลาและยังไม่ได้ติ๊ก (2) วันสำคัญล่วงหน้าตามที่ตั้ง + วันจริง (3) แผนที่เริ่มพรุ่งนี้ (4) 21:30 ชวนสรุปวัน
 // กันส่งซ้ำด้วยตาราง life_push_sent (key ไม่ซ้ำ) จึงเรียกซ้ำกี่ครั้งก็ไม่ส่งเบิ้ล ไม่ต้องมีรหัสลับ
 // secret ที่ต้องตั้ง: VAPID_PRIVATE_KEY (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY มีให้อัตโนมัติ)
 import webpush from 'npm:web-push@3.6.7'
@@ -48,6 +48,16 @@ Deno.serve(async () => {
     const [h, m] = r.time.split(':').map(Number), t = h * 60 + m
     if (!(r.days || []).includes(dow) || done.has(r.id) || t > nowMin || t <= nowMin - WINDOW) continue
     out.push({ user: r.user_id, key: `r:${r.id}:${today}`, title: `⏰ ${r.title}`, body: r.note || `ถึงเวลา ${r.time} แล้ว`, url: '/' })
+  }
+
+  // (4) 21:30 ชวนสรุปวัน (เฉพาะคนที่เคยเขียนสรุปวันแล้ว และวันนี้ยังไม่ได้เขียน)
+  const J = 21 * 60 + 30
+  if (J <= nowMin && J > nowMin - WINDOW) {
+    const { data: js } = await sb.from('life_journal').select('user_id, day').in('user_id', users).gte('day', isoOf(new Date(now.getTime() - 30 * 86400000)))
+    for (const u of new Set((js || []).map((j) => j.user_id))) {
+      if ((js || []).some((j) => j.user_id === u && j.day === today)) continue
+      out.push({ user: u, key: `j:${u}:${today}`, title: '🌙 สรุปวันนี้หน่อย', body: 'วันนี้เป็นยังไงบ้าง 1 บรรทัด + ขอบคุณ 1 เรื่อง', url: '/' })
+    }
   }
 
   // (2)(3) ส่งช่วงเช้าเป็นต้นไป วันละครั้งต่อเรื่อง (08:00–21:59)

@@ -1073,3 +1073,39 @@ details.fold[open] > summary { margin-bottom: 4px; }
 /* ชิปที่เลือก: --on-bg เป็น gradient ใช้เป็น background-color ไม่ได้ ต้องใช้ background */
 .chip.on, :root[data-theme="sky"] .chip.on, :root[data-theme="light"] .chip.on { background: var(--accent); color: #fff; border-color: transparent; }
 .sub .sm-sel { vertical-align: middle; }
+
+/* ===== หน้าแรกแบบ A + B (ผู้ใช้เลือก ธ.ค. 2569, ไม่เอาเช็กอินอารมณ์) ===== */
+.ab-home { display: grid; gap: 12px; }
+.ab-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.ab-head h1 { margin: 2px 0; }
+.ab-a, .ab-b { display: grid; gap: 12px; align-content: start; }
+.carry { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; font-size: 13.5px; padding: 8px 10px; border-radius: 12px; margin-bottom: 8px; background: rgba(251, 146, 60, 0.14); color: #c2410c; }
+:root:not([data-theme="sky"]) .carry { color: #fdba74; }
+.pill-fire { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: rgba(251, 146, 60, 0.18); color: #c2410c; }
+:root:not([data-theme="sky"]) .pill-fire { color: #fdba74; }
+.ab-journal { display: grid; gap: 2px; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+form.ab-journal { cursor: default; display: block; }
+.ab-night { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; padding: 14px 16px; border-radius: 22px; background: var(--accent); color: #fff; box-shadow: var(--shadow); }
+.ab-night span { font-size: 14px; opacity: 0.9; }
+.bento { grid-template-columns: 1fr 1fr; gap: 10px; }
+.bt { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); color: inherit; text-decoration: none; min-width: 0; backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); }
+:root[data-theme="sky"] .bt { border-color: rgba(255, 255, 255, 0.85); box-shadow: var(--shadow); }
+.bt-big { grid-column: span 2; }
+.bt-acc { background: var(--accent); color: #fff; border: 0 !important; }
+.bt-lab { font-size: 13px; opacity: 0.88; }
+.bt-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.bt-title { font-size: 19px; line-height: 1.3; }
+.bt-count { font-size: 44px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.bt-count small, .bt-num small { font-size: 14px; font-weight: 500; opacity: 0.75; }
+.bt-num { font-size: 30px; line-height: 1.15; }
+.bt-mid { font-size: 16px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-bar { display: block; height: 8px; border-radius: 8px; background: var(--ring-track, rgba(99, 102, 241, 0.15)); overflow: hidden; margin-top: 4px; }
+.bt-bar i { display: block; height: 100%; background: linear-gradient(90deg, #4f46e5, #ec4899); border-radius: 8px; }
+.bt-focus .list { margin-top: 4px; }
+@media (min-width: 900px) {
+  .ab-home { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .ab-head { grid-column: span 2; }
+}
+/* แสดงเฉพาะจอคอม (คู่กับ .mobile-only) */
+.desk-only { display: none; }
+@media (min-width: 1024px) { .desk-only { display: inline; } }

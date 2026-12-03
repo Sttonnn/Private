@@ -34,3 +34,9 @@
 5. **วันสำคัญ** (`/dates`, ตาราง `life_anniversaries`): วนทุกปี, เตือนล่วงหน้า remind_days, การ์ดในหน้าวันนี้ และโชว์ในแพลนทั้งปี
 6. **วันลา**: `life_day_notes.leave` (vacation/sick/personal) + `half`, โควตา `life_leave_quota` — การ์ดสรุปเหนือแพลนทั้งปี, ลงวันลาจากแผ่นล่างตอนแตะวัน
 7. **แจ้งเตือนตอนปิดแอป (Web Push)**: `public/push-sw.js` (importScripts ใน vite.config), `src/lib/push.js` (VAPID public key), ตาราง `life_push_subs`/`life_push_sent`, Edge Function `supabase/functions/life-push` (verify_jwt=false, secret `VAPID_PRIVATE_KEY`) ที่ pg_cron เรียกทุก 5 นาที (`migrations/20261203000000_life_push_cron.sql`) — กันส่งซ้ำด้วยคีย์ใน life_push_sent จึงไม่ต้องมีรหัสลับตอนเรียก, เวลาเป็นเวลาไทย · เครื่องที่เปิด push แล้วจะไม่ตั้งเวลาแจ้งเตือนในแอปซ้ำ (`pushOnHere`) · iPhone ต้องเพิ่มไปหน้าจอโฮมก่อน · **private key ไม่อยู่ใน repo** (ถ้าหาย สร้างคู่ใหม่ด้วย `npx web-push generate-vapid-keys` แล้วแก้ public key ทั้งใน push.js และ index.ts)
+
+## หน้าแรกแบบ A + B (Today.jsx) — ผู้ใช้เลือกจาก 5 แบบ ธ.ค. 2569 และสั่ง "ไม่ต้องแสดงอารมณ์"
+- **A**: "3 เรื่องสำคัญวันนี้" (`life_tasks` scope=day, สูงสุด 3, งานค้างของวันก่อนมีปุ่ม "ยกมาวันนี้" → `moveTasks`), ประจำวัน + 🔥 streak, สรุปวันตอนกลางคืน (`life_journal` 1 แถว/วัน: summary + gratitude; ก่อน 18:00 เป็นปุ่มชวน หลัง 18:00 เปิดฟอร์ม)
+- **B (Bento)**: นับถอยหลังทริปถัดไป (ไม่มี → วันหยุดถัดไปจากแพลนทั้งปี), ทำแล้ววันนี้, ทำต่อเนื่อง, วงเป้าหมายปี, วันสำคัญถัดไป (≤30 วัน) หรือวันลาพักร้อนคงเหลือ, โฟกัสสัปดาห์นี้ (`life_tasks` scope=week, day = วันจันทร์)
+- **ห้ามเพิ่มเช็กอินอารมณ์** (ผู้ใช้ตัดออก) · Edge Function life-push ส่ง "สรุปวันนี้หน่อย" 21:30 เฉพาะคนที่เคยเขียนสรุปวันใน 30 วัน
+- จอคอม: ซ้าย A / ขวา B, ไม่ทักทายซ้ำกับแถบบน (`.desk-only`)

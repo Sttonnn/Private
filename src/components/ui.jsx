@@ -187,16 +187,18 @@ export function Empty({ icon = '🗒️', text, action }) {
 
 // วงกลมคะแนน (SVG)
 export function ScoreRing({ value, size = 132 }) {
-  const r = size / 2 - 10
+  // ขนาดเส้น/ตัวเลขย่อตามขนาดวง (วงเล็กในกล่อง Bento)
+  const w = size < 100 ? 8 : 12
+  const r = size / 2 - w + 2
   const c = 2 * Math.PI * r
   return (
     <div className="ring" style={{ width: size, height: size, position: 'relative' }}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ring-track)" strokeWidth="12" />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ring-fill)" strokeWidth="12" strokeLinecap="round"
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ring-track)" strokeWidth={w} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ring-fill)" strokeWidth={w} strokeLinecap="round"
           strokeDasharray={`${(c * value) / 100} ${c}`} />
       </svg>
-      <div className="hnum" style={{ position: 'absolute', fontSize: 38, fontWeight: 800, color: 'var(--ring-ink)' }}>{value}</div>
+      <div className="hnum" style={{ position: 'absolute', fontSize: Math.round(size * 0.29), fontWeight: 800, color: 'var(--ring-ink)' }}>{value}{size < 100 && <small style={{ fontSize: '0.5em' }}>%</small>}</div>
     </div>
   )
 }
