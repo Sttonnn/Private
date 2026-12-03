@@ -1,15 +1,13 @@
 import { useState } from 'react'
 import { useApp } from '../lib/store'
 import { MONEY_APP_URL, TopBar } from '../components/ui'
-import { POP_COLORS, getPop, getTheme, setPop, setTheme } from '../lib/theme'
+import { getTheme, setTheme } from '../lib/theme'
 import { notifyOn } from '../lib/notify'
 
 export default function Settings() {
   const { profile, updateProfile, signOut, session } = useApp()
   const [theme, setThemeState] = useState(getTheme())
   const pick = (t) => { setTheme(t); setThemeState(t) }
-  const [pop, setPopState] = useState(getPop())
-  const pickPop = (k) => { setPop(k); setPopState(k); if (theme !== 'light') pick('light') }
   const [name, setName] = useState(profile?.display_name ?? '')
   const [notify, setNotify] = useState(notifyOn)
   const [msg, setMsg] = useState('')
@@ -32,23 +30,16 @@ export default function Settings() {
       <section className="card" style={{ marginBottom: 12 }}>
         <h2>ธีม</h2>
         <div className="theme-seg" role="radiogroup" aria-label="เลือกธีม">
-          <button type="button" role="radio" aria-checked={theme === 'light'} className={`theme-opt ${theme === 'light' ? 'on' : ''}`} onClick={() => pick('light')}>
-            <i style={{ background: 'var(--pop)', border: '2px solid #111', boxShadow: '3px 3px 0 #111' }} />
-            <b>Neo Pop</b><div className="sub">สว่าง · ขอบดำ สีสด</div>
+          <button type="button" role="radio" aria-checked={theme === 'sky'} className={`theme-opt ${theme === 'sky' ? 'on' : ''}`} onClick={() => pick('sky')}>
+            <i style={{ background: 'linear-gradient(160deg, #c7d2fe, #e0e7ff 45%, #fce7f3)' }} />
+            <b>Sky Glass</b><div className="sub">สว่าง · ฟ้า ม่วง ชมพู</div>
           </button>
           <button type="button" role="radio" aria-checked={theme === 'dark'} className={`theme-opt ${theme === 'dark' ? 'on' : ''}`} onClick={() => pick('dark')}>
-            <i style={{ background: 'radial-gradient(60% 80% at 100% 0%, #ec4899aa, transparent 60%), radial-gradient(70% 90% at 0% 100%, #22d3ee99, transparent 60%), linear-gradient(135deg, #8b5cf6, #312e81)' }} />
-            <b>Aurora</b><div className="sub">มืด · ม่วงน้ำเงิน</div>
+            <i style={{ background: 'radial-gradient(70% 90% at 100% 0%, #6366f1aa, transparent 60%), radial-gradient(70% 90% at 0% 100%, #ec489988, transparent 60%), #0b1026' }} />
+            <b>Night Glass</b><div className="sub">มืด · กรมท่า ม่วง</div>
           </button>
         </div>
-        <h2 style={{ marginTop: 18 }}>สีหลัก (Neo Pop)</h2>
-        <div className="pop-swatches" role="radiogroup" aria-label="เลือกสีหลัก">
-          {POP_COLORS.map((p) => (
-            <button key={p.key} type="button" role="radio" aria-checked={pop === p.key} aria-label={p.label} title={p.label}
-              className={pop === p.key ? 'on' : ''} style={{ background: p.color }} onClick={() => pickPop(p.key)} />
-          ))}
-        </div>
-        <p className="sub" style={{ marginBottom: 0 }}>ธีมและสีตั้งแยกจากแอปเงินของฉัน (เก็บในเครื่องนี้)</p>
+        <p className="sub" style={{ marginBottom: 0 }}>ธีมของแอปนี้แยกจากแอปเงินของฉัน</p>
       </section>
 
       <form className="card" onSubmit={async (e) => { e.preventDefault(); const e2 = await updateProfile({ display_name: name.trim() }); setErr(e2); setMsg(e2 ? '' : 'บันทึกแล้ว') }}>

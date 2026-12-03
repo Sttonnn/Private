@@ -15,8 +15,8 @@ export default defineConfig({
         short_name: 'ชีวิตของฉัน',
         description: 'เป้าหมายประจำปี แจ้งเตือนประจำวัน และรวมเอกสารแผนเที่ยว',
         lang: 'th',
-        theme_color: '#fde047',
-        background_color: '#FFFCF2',
+        theme_color: '#6366f1',
+        background_color: '#E0E7FF',
         display: 'standalone',
         start_url: '/',
         icons: [

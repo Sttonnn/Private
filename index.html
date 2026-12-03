@@ -5,22 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#fffcf2" />
+    <meta name="theme-color" content="#dfe4ff" />
     <script>
-      // ตั้งธีมก่อนหน้าเว็บวาด กันจอกระพริบ (ค่าเริ่มต้น = สว่าง, เลือกมืดได้ในหน้าตั้งค่า)
+      // ตั้งธีมก่อนหน้าเว็บวาด กันจอกระพริบ — แอปนี้ใช้ธีม "Sky Glass" (สว่าง, ค่าเริ่มต้น) / "Night Glass" (มืด) แยกจากแอปเงิน
       var dark = false
-      try { dark = localStorage.getItem('theme') === 'dark' } catch (e) {}
-      if (dark) document.querySelector('meta[name=theme-color]').content = '#0d0b1a'
-      else document.documentElement.dataset.theme = 'light'
-      // สีหลักของธีม Neo Pop ที่ผู้ใช้เลือก (ต้องตรงกับ POP_COLORS ใน src/lib/theme.js)
-      var pops = { yellow: '#fde047', lime: '#bef264', mint: '#6ee7b7', sky: '#7dd3fc', lilac: '#c4b5fd', pink: '#f9a8d4', peach: '#fdba74' }
-      try { var pk = localStorage.getItem('pop'); if (pops[pk]) document.documentElement.style.setProperty('--pop', pops[pk]) } catch (e) {}
+      try { dark = localStorage.getItem('life-theme') === 'dark' } catch (e) {}
+      if (dark) document.querySelector('meta[name=theme-color]').content = '#0b1026'
+      else document.documentElement.dataset.theme = 'sky'
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Prompt:wght@500;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <title>ชีวิตของฉัน</title>
   </head>
   <body>

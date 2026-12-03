@@ -885,3 +885,155 @@ details.fold[open] > summary { margin-bottom: 4px; }
   .life-home > * + * { margin-top: 0; }
   .life-home > .top { grid-column: span 2; }
 }
+
+/* =====================================================================
+   ธีมของแอป "ชีวิตของฉัน" — แยกจากแอปเงินโดยตั้งใจ (ผู้ใช้ขอ "ออกแบบให้ไม่เหมือน Money", เลือกแบบ B · Sky Glass จาก 5 แบบ ธ.ค. 2569)
+   Sky Glass (สว่าง, data-theme="sky"): พื้นไล่สีฟ้า→ม่วงอ่อน→ชมพู, การ์ดกระจกฝ้า, สีหลักคราม→ม่วง, ฟอนต์ IBM Plex Sans Thai
+   Night Glass (มืด, :root): กรมท่าลึก การ์ดกระจกใส ไล่สีคราม→ม่วง→ชมพู
+   หมายเหตุ: กฎ :root[data-theme="light"] ที่ติดมาจากแอปเงิน (Neo Pop) จะไม่ทำงานในแอปนี้แล้ว เพราะไม่ได้ใช้ค่า "light"
+   ===================================================================== */
+:root {
+  --font: 'IBM Plex Sans Thai', system-ui, sans-serif; --num: 'IBM Plex Sans Thai', system-ui, sans-serif; --display: 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --bg: #0b1026; --card: rgba(255, 255, 255, 0.06); --soft: rgba(255, 255, 255, 0.08); --line: rgba(165, 180, 252, 0.18);
+  --accent: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 55%, #ec4899 100%);
+  --glow: radial-gradient(900px 600px at 100% -10%, rgba(99, 102, 241, 0.35), transparent 60%), radial-gradient(800px 500px at -10% 110%, rgba(236, 72, 153, 0.22), transparent 60%);
+  --nav-bg: rgba(15, 20, 48, 0.72); --head-bg: rgba(11, 16, 38, 0.7); --input-bg: rgba(255, 255, 255, 0.06); --seg-on: rgba(255, 255, 255, 0.14);
+  --bp-bg: rgba(129, 140, 248, 0.18); --bp-grid: rgba(255, 255, 255, 0.08); --bp-ink: #c7d2fe; --bp-corner: #f0abfc; --bp-border: rgba(165, 180, 252, 0.35);
+  --ring-fill: #a78bfa; --radius: 22px;
+}
+:root[data-theme="sky"] {
+  color-scheme: light;
+  --bg: #e3e8ff; --ink: #1e1b4b; --muted: #5b5f8a; --line: rgba(79, 70, 229, 0.14); --card: rgba(255, 255, 255, 0.62); --soft: rgba(255, 255, 255, 0.55);
+  --hair: rgba(79, 70, 229, 0.1);
+  --gold: #4f46e5; --gold-light: #a5b4fc; --gold-soft: rgba(99, 102, 241, 0.14); --gold-ink: #4338ca;
+  --emerald: #059669; --ruby: #e11d48; --sapphire: #4f46e5; --amethyst: #9333ea; --rose: #db2777; --amber: #b45309;
+  --c-income: #4f46e5; --c-expense: #db2777; --c-pf: #d97706; --c-debt: #e11d48;
+  --grid: rgba(30, 27, 75, 0.08); --hover: rgba(99, 102, 241, 0.08);
+  --shadow: 0 10px 28px rgba(79, 70, 229, 0.14);
+  --input-bg: rgba(255, 255, 255, 0.82); --row-hover: rgba(99, 102, 241, 0.08); --tot-bg: rgba(99, 102, 241, 0.08); --alert-bg: rgba(251, 191, 36, 0.16);
+  --err-bg: rgba(255, 228, 230, 0.9); --ok-bg: rgba(220, 252, 231, 0.9); --ok-ink: #047857; --note-ink: #312e81;
+  --tag-card-bg: rgba(233, 213, 255, 0.9); --nav-bg: rgba(255, 255, 255, 0.72); --head-bg: rgba(238, 240, 255, 0.72);
+  --seg-on: #ffffff; --dim: #a5a8c9; --blue: #4f46e5; --muted-row: #8b8fb5; --danger-bg: rgba(255, 228, 230, 0.9);
+  --accent: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%); --accent-ink: #ffffff;
+  --on-bg: var(--accent); --on-ink: #ffffff; --btn-dark: #1e1b4b; --btn-dark-ink: #ffffff;
+  --glow: linear-gradient(160deg, #c7d2fe 0%, #e0e7ff 40%, #fce7f3 100%);
+  --ring-track: rgba(79, 70, 229, 0.15); --ring-fill: #6366f1; --ring-ink: #1e1b4b;
+  --bp-bg: #eef0ff; --bp-grid: rgba(79, 70, 229, 0.1); --bp-ink: #4f46e5; --bp-corner: #a855f7; --bp-border: rgba(79, 70, 229, 0.22);
+}
+/* กระจกฝ้า: การ์ด แถบล่าง แถบบน แถบข้าง */
+.card, .kpi, .plan-hero, .life-home .card, .nav, .webhead, .tabs, .home-tabs, .menu {
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+.card, .plan-hero { border-radius: 22px; }
+:root[data-theme="sky"] .card, :root[data-theme="sky"] .plan-hero { border: 1px solid rgba(255, 255, 255, 0.85); }
+:root[data-theme="sky"] .input { border-color: rgba(79, 70, 229, 0.18); }
+:root[data-theme="sky"] .input:focus { border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18); }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 10px 22px rgba(79, 70, 229, 0.32); }
+:root[data-theme="sky"] .btn.ghost, :root[data-theme="sky"] .btn.outline { background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(79, 70, 229, 0.18); }
+:root[data-theme="sky"] .chip { background: rgba(255, 255, 255, 0.7); border-color: rgba(79, 70, 229, 0.16); }
+.chip.on, .seg button.on { background: var(--accent); color: #fff; border-color: transparent; }
+/* บัตรสรุปวันนี้ = ไล่สีคราม→ม่วง พร้อมแสงฟุ้ง */
+.life-hero { background: var(--accent); color: #fff; border-radius: 24px; box-shadow: 0 16px 34px rgba(79, 70, 229, 0.35); position: relative; overflow: hidden; }
+.life-hero::after { content: ''; position: absolute; width: 220px; height: 220px; right: -60px; top: -90px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%); }
+.life-progress { background: rgba(255, 255, 255, 0.3); }
+.life-progress i { background: linear-gradient(90deg, #fff, #fbcfe8); }
+.plan-count, .day-pick button.on { background: var(--accent); color: #fff; border-color: transparent; }
+.area-opt.on, .icon-opt.on { background: rgba(99, 102, 241, 0.14); border-color: #6366f1; color: var(--ink); }
+.todo input, .goal .item > input, .debt-row input { accent-color: #6366f1; }
+.week-dots i.on { background: #8b5cf6; border-color: #8b5cf6; }
+.tag.paid { background: rgba(220, 252, 231, 0.95); }
+/* ไอคอนหมวด: กล่องกระจกอ่อน มุมพิกัดสีม่วง ขอบบาง */
+.cat-ic { border-width: 1px; border-radius: 12px; }
+/* แถบล่าง + ปุ่ม + */
+.nav { border-radius: 26px; }
+:root[data-theme="sky"] .nav { border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 14px 34px rgba(79, 70, 229, 0.18); }
+.nav a.fab { background: var(--accent); color: #fff; border: 3px solid rgba(255, 255, 255, 0.85); box-shadow: 0 10px 22px rgba(79, 70, 229, 0.4); border-radius: 18px; }
+.nav a.on { color: #6366f1; }
+.brand-mark, .avatar, .logo { background: var(--accent); color: #fff; border: 0; box-shadow: 0 8px 18px rgba(79, 70, 229, 0.3); }
+.logo b { color: #fff; }
+@media (min-width: 1024px) {
+  :root[data-theme="sky"] .side { background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-right: 1px solid rgba(255, 255, 255, 0.8); color: var(--ink); }
+  :root[data-theme="sky"] .side-nav a { color: #4b4f7a; }
+  :root[data-theme="sky"] .side-nav a:hover { background: rgba(99, 102, 241, 0.08); color: var(--ink); }
+  .side-nav a.on { background: var(--accent); color: #fff; box-shadow: 0 10px 22px rgba(79, 70, 229, 0.3); }
+  .side-nav a.on::before { display: none; }
+  :root[data-theme="sky"] .side-title { color: #8b8fb5; }
+  :root[data-theme="sky"] .brand small, :root[data-theme="sky"] .side-user small { color: #8b8fb5; }
+  :root[data-theme="sky"] .side-user { border-top-color: rgba(79, 70, 229, 0.12); }
+  :root[data-theme="sky"] .side-user .icon-btn { color: var(--ink); border-color: rgba(79, 70, 229, 0.18); background: rgba(255, 255, 255, 0.6); }
+  :root[data-theme="sky"] .auth-art { background: linear-gradient(160deg, #4f46e5, #8b5cf6 55%, #ec4899); color: #fff; }
+}
+
+/* ===== แพลนทั้งปี (/year): 12 คอลัมน์เดือน × 31 แถววัน แบบปฏิทิน Plan Y2026 ที่ผู้ใช้วาดเอง ===== */
+:root {
+  --yr-we: rgba(167, 139, 250, 0.14); --yr-hol: rgba(244, 114, 182, 0.28); --yr-none: rgba(255, 255, 255, 0.03);
+  --hl-yellow: rgba(250, 204, 21, 0.35); --hl-pink: rgba(244, 114, 182, 0.35); --hl-green: rgba(52, 211, 153, 0.32);
+  --hl-blue: rgba(96, 165, 250, 0.35); --hl-purple: rgba(167, 139, 250, 0.38); --hl-orange: rgba(251, 146, 60, 0.36);
+  --pl-yellow: #eab308; --pl-pink: #ec4899; --pl-green: #10b981; --pl-blue: #3b82f6; --pl-purple: #8b5cf6;
+  --yr-sticky: #121838;
+}
+:root[data-theme="sky"] {
+  --yr-we: rgba(139, 92, 246, 0.1); --yr-hol: rgba(236, 72, 153, 0.18); --yr-none: rgba(30, 27, 75, 0.04);
+  --hl-yellow: #fef08a; --hl-pink: #fbcfe8; --hl-green: #bbf7d0; --hl-blue: #bfdbfe; --hl-purple: #ddd6fe; --hl-orange: #fed7aa;
+  --pl-yellow: #ca8a04; --pl-pink: #db2777; --pl-green: #059669; --pl-blue: #2563eb; --pl-purple: #7c3aed;
+  --yr-sticky: #eef0ff;
+}
+.yr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.yr-tools .seg { display: inline-flex; align-items: center; gap: 6px; }
+.yr-year { font-size: 20px; min-width: 56px; text-align: center; }
+.yr-legend { display: flex; gap: 12px; font-size: 13px; color: var(--muted); margin-left: auto; }
+.yr-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.lg { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid var(--line); }
+.lg.we { background: var(--yr-we); } .lg.hol { background: var(--yr-hol); } .lg.today { border: 2px solid var(--ring-fill); }
+.yr-card { padding: 0; overflow: hidden; }
+.yr-scroll { overflow: auto; max-height: calc(100vh - 210px); -webkit-overflow-scrolling: touch; }
+.yr { border-collapse: separate; border-spacing: 0; font-size: 12px; width: 100%; min-width: 1130px; table-layout: fixed; }
+.yr th, .yr td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0; }
+.yr thead th { position: sticky; top: 0; z-index: 2; background: var(--yr-sticky); font-weight: 700; padding: 8px 4px; font-size: 13px; }
+.yr thead th.cur { color: var(--gold-ink, #a5b4fc); box-shadow: inset 0 -3px 0 var(--ring-fill); }
+.yr th.yr-d { position: sticky; left: 0; z-index: 1; width: 34px; background: var(--yr-sticky); font-weight: 700; color: var(--muted); text-align: center; }
+.yr thead th.yr-d { z-index: 3; }
+.yr-cell button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; height: 26px; padding: 0 4px; cursor: pointer; overflow: hidden; }
+.yr-cell button:focus-visible { outline: 2px solid var(--ring-fill); outline-offset: -2px; }
+.yr-wd { flex: none; width: 18px; font-size: 10.5px; color: var(--muted); }
+.yr-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 11.5px; }
+.yr-cell.we { background: var(--yr-we); }
+.yr-cell.hol { background: var(--yr-hol); }
+.yr-cell.hol .yr-wd { color: var(--pl-pink); font-weight: 700; }
+.yr-none { background: var(--yr-none); }
+.yr-cell.today button { box-shadow: inset 0 0 0 2px var(--ring-fill); border-radius: 4px; }
+.yr-cell.hl-yellow, .hl-yellow { background: var(--hl-yellow); } .yr-cell.hl-pink, .hl-pink { background: var(--hl-pink); }
+.yr-cell.hl-green, .hl-green { background: var(--hl-green); } .yr-cell.hl-blue, .hl-blue { background: var(--hl-blue); }
+.yr-cell.hl-purple, .hl-purple { background: var(--hl-purple); } .yr-cell.hl-orange, .hl-orange { background: var(--hl-orange); }
+/* แผน = กรอบสีต่อเนื่องแนวตั้ง (เหมือนวงกรอบด้วยปากกาในภาพของผู้ใช้) */
+.yr-cell.pl { box-shadow: inset 3px 0 0 var(--plc), inset -3px 0 0 var(--plc); }
+.yr-cell.pl-s { box-shadow: inset 3px 0 0 var(--plc), inset -3px 0 0 var(--plc), inset 0 3px 0 var(--plc); }
+.yr-cell.pl-e { box-shadow: inset 3px 0 0 var(--plc), inset -3px 0 0 var(--plc), inset 0 -3px 0 var(--plc); }
+.yr-cell.pl-s.pl-e { box-shadow: inset 0 0 0 3px var(--plc); }
+.yr-cell.pl-s .yr-txt { color: var(--plc); }
+.pl-yellow { --plc: var(--pl-yellow); } .pl-pink { --plc: var(--pl-pink); } .pl-green { --plc: var(--pl-green); }
+.pl-blue { --plc: var(--pl-blue); } .pl-purple { --plc: var(--pl-purple); }
+.yr-dot { flex: none; width: 14px; height: 14px; border-radius: 4px; }
+.yr-dot.hol { background: var(--yr-hol); } .yr-dot[class*="pl-"] { background: var(--plc); }
+:root .yr-back .card.yr-sheet { background: var(--yr-sticky); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.yr-back { position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.35); display: flex; align-items: flex-end; justify-content: center; }
+.yr-sheet { width: min(560px, 100%); max-height: 85vh; overflow: auto; border-radius: 22px 22px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); background: var(--yr-sticky); }
+.yr-sheet .item { gap: 8px; }
+.yr-colors { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.yr-swatch { width: 30px; height: 30px; border-radius: 10px; border: 1px solid var(--line); cursor: pointer; }
+.yr-swatch.on { outline: 3px solid var(--ring-fill); outline-offset: 2px; }
+@media (min-width: 1024px) { .yr-back { align-items: center; } .yr-sheet { border-radius: 22px; } }
+@media (max-width: 699px) { .yr-legend { margin-left: 0; width: 100%; } .yr-scroll { max-height: calc(100vh - 260px); } }
+/* แพลนทั้งปี: ผู้ใช้ขอ "ออกแบบตามรูปที่ส่ง" (ปฏิทิน Plan Y2026 ใน GoodNotes) — กระดาษขาว เส้นเทา
+   เสาร์-อาทิตย์และวันหยุดเป็นแถบม่วงอ่อนสีเดียวกัน, แผน = กรอบปากกาสี เหลือง/ชมพู/เขียว */
+:root[data-theme="sky"] { --yr-we: #ebe6f7; --yr-hol: #ebe6f7; --yr-sticky: #ffffff; --line-yr: #cfd2da; }
+:root { --line-yr: rgba(165, 180, 252, 0.22); --yr-hol: var(--yr-we); }
+:root[data-theme="sky"] .yr-card { background: #ffffff; backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid #d9dbe3; box-shadow: 0 6px 20px rgba(30, 27, 75, 0.08); border-radius: 14px; }
+.yr th, .yr td { border-color: var(--line-yr); }
+.yr thead th { font-size: 14px; padding: 10px 4px; }
+:root[data-theme="sky"] .yr thead th { color: #1f2937; border-bottom: 1.5px solid #9ca3af; }
+:root[data-theme="sky"] .yr th.yr-d { color: #374151; }
+.yr-cell.hol .yr-wd { color: inherit; font-weight: 400; }
+.yr-cell.hol .yr-txt { color: #b91c1c; }
+:root:not([data-theme="sky"]) .yr-cell.hol .yr-txt { color: #fda4af; }
+.yr-txt { font-weight: 500; }

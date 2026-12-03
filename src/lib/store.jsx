@@ -6,7 +6,7 @@ import { addDays, todayISO } from './format'
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
 
-const EMPTY = { profile: null, goals: [], reminders: [], logs: [], plans: [], files: [] }
+const EMPTY = { profile: null, goals: [], reminders: [], logs: [], plans: [], files: [], notes: [] }
 const BUCKET = 'life-docs'
 
 export function AppProvider({ children }) {
@@ -39,6 +39,7 @@ export function AppProvider({ children }) {
       q('life_reminder_logs').gte('day', addDays(todayISO(), -60)),
       q('life_plans').order('start_date', { ascending: true, nullsFirst: false }),
       q('life_plan_files').order('created_at'),
+      q('life_day_notes').order('day').range(0, 9999),
     ])
     // ยังไม่ได้รัน SQL สร้างตาราง → แสดงหน้าตั้งค่าเริ่มต้นแทนการพัง
     const missing = res.slice(1).some((r) => r.error && /does not exist|schema cache|relation/i.test(r.error.message))
@@ -46,7 +47,7 @@ export function AppProvider({ children }) {
     const failed = res.find((r) => r.error)
     if (missing) setData({ ...EMPTY, profile: res[0].data })
     else if (failed) setError(failed.error.message)
-    else setData({ profile: res[0].data, goals: res[1].data, reminders: res[2].data, logs: res[3].data, plans: res[4].data, files: res[5].data })
+    else setData({ profile: res[0].data, goals: res[1].data, reminders: res[2].data, logs: res[3].data, plans: res[4].data, files: res[5].data, notes: res[6].data })
     setLoading(false)
   }, [userId])
 
@@ -101,6 +102,11 @@ export function AppProvider({ children }) {
       await supabase.storage.from(BUCKET).remove([f.path])
       return run(supabase.from('life_plan_files').delete().eq('id', f.id))
     },
+    // แพลนทั้งปี: โน้ต/ไฮไลต์รายวัน และวันหยุด
+    addNote: (row) => run(supabase.from('life_day_notes').insert(row)),
+    addNotes: (rows) => run(supabase.from('life_day_notes').insert(rows)),
+    updateNote: (id, patch) => run(supabase.from('life_day_notes').update(patch).eq('id', id)),
+    deleteNote: (id) => run(supabase.from('life_day_notes').delete().eq('id', id)),
     updateProfile: (patch) => run(supabase.from('profiles').update(patch).eq('id', userId)),
     signOut: () => supabase.auth.signOut(),
     clearRecovery: () => setRecovery(false),

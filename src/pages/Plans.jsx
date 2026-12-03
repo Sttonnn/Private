@@ -44,6 +44,7 @@ export default function Plans() {
   return (
     <>
       <TopBar title="วันหยุด & แผน" sub="รวมเอกสาร ตั๋ว ใบจอง ลิงก์ เช็กลิสต์" back />
+      <Link to="/year" className="chip" style={{ display: 'inline-flex', marginBottom: 10 }}>🗓 ดูแพลนทั้งปี ›</Link>
       <div className="split">
         <div className="stack">
           {plans.length === 0 && <div className="card"><Empty icon="🧳" text="ยังไม่มีแผน เพิ่มวันหยุดหรือทริปแรกได้เลย" /></div>}

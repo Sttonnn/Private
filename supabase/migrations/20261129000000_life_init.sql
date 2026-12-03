@@ -67,10 +67,21 @@ create table if not exists public.life_plan_files (
   created_at  timestamptz not null default now()
 );
 
+-- 4) แพลนทั้งปี: โน้ต/ไฮไลต์รายวัน + วันหยุด (แบบปฏิทินทั้งปีที่ผู้ใช้วาดเองใน GoodNotes)
+create table if not exists public.life_day_notes (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade default auth.uid(),
+  day         date not null,
+  text        text not null default '' check (char_length(text) <= 80),
+  color       text not null default 'yellow' check (color in ('yellow', 'green', 'pink', 'blue', 'purple', 'orange')),
+  holiday     boolean not null default false,   -- true = วันหยุด (บริษัท/นักขัตฤกษ์)
+  created_at  timestamptz not null default now()
+);
+
 do $$
 declare t text;
 begin
-  foreach t in array array['life_goals', 'life_reminders', 'life_reminder_logs', 'life_plans', 'life_plan_files'] loop
+  foreach t in array array['life_goals', 'life_reminders', 'life_reminder_logs', 'life_plans', 'life_plan_files', 'life_day_notes'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "%1$s: owner" on public.%1$I', t);
     execute format('create policy "%1$s: owner" on public.%1$I for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id)', t);
@@ -79,6 +90,7 @@ end $$;
 create index if not exists life_goals_user_year_idx on public.life_goals (user_id, year);
 create index if not exists life_logs_user_day_idx on public.life_reminder_logs (user_id, day);
 create index if not exists life_plan_files_plan_idx on public.life_plan_files (plan_id);
+create index if not exists life_day_notes_user_day_idx on public.life_day_notes (user_id, day);
 
 -- ที่เก็บไฟล์ส่วนตัว (ไม่สาธารณะ): แต่ละคนเข้าถึงได้เฉพาะโฟลเดอร์ที่ขึ้นต้นด้วย user id ของตัวเอง
 insert into storage.buckets (id, name, public, file_size_limit)

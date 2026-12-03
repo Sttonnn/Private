@@ -18,7 +18,6 @@ export const Icon = {
   file: () => <Svg><path d="M6 3.5h8l4 4v13H6z" /><path d="M14 3.5v4h4M9 12h6M9 15.5h6" /></Svg>,
   link: () => <Svg><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></Svg>,
   check: () => <Svg><path d="m5 12.5 4.5 4.5L19 7.5" /></Svg>,
-  bell: () => <Svg><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></Svg>,
   money: () => <Svg><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6.5 9.5h.01M17.5 14.5h.01" /></Svg>,
   home: () => <Svg><path d="M3.5 11 12 4l8.5 7" /><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20H17.5a1 1 0 0 0 1-1V9.5" /></Svg>,
   history: () => <Svg><rect x="5" y="3" width="14" height="18" rx="2.2" /><path d="M8.3 8h7.4M8.3 12h7.4M8.3 16h4.5" /></Svg>,
@@ -57,6 +56,7 @@ export const NAV_GROUPS = [
   { title: 'ชีวิตของฉัน', items: [
     { to: '/goals', label: 'เป้าหมายประจำปี', icon: 'flag', sub: 'ตั้งเป้า ติดตามความคืบหน้าทั้งปี' },
     { to: '/reminders', label: 'แจ้งเตือนประจำวัน', icon: 'bell', sub: 'กินยา ออกกำลังกาย สิ่งที่ทำทุกวัน' },
+    { to: '/year', label: 'แพลนทั้งปี', icon: 'calendar', sub: 'ปฏิทิน 12 เดือนในหน้าเดียว วันหยุด ไฮไลต์' },
     { to: '/plans', label: 'วันหยุด & แผน', icon: 'plane', sub: 'รวมเอกสาร ตั๋ว ใบจอง ลิงก์ เช็กลิสต์' },
   ] },
   { title: 'บัญชีผู้ใช้', items: [
