@@ -53,3 +53,7 @@
 - GitHub: **Sttonnn/private** (branch `main`) → Vercel โปรเจกต์ `sttonnn/life-app` auto-deploy ทุกครั้งที่ push → **https://life-app-liard.vercel.app**
 - แอปเงิน (Suppa-X/money-app, https://money-app-snowy-nu.vercel.app) มีลิงก์มาที่นี่ (`LIFE_APP_URL`), แอปนี้ลิงก์กลับด้วย `MONEY_APP_URL` ใน ui.jsx
 - Supabase Auth → Redirect URLs ต้องมี `https://life-app-liard.vercel.app/**` (ลิงก์ลืมรหัสผ่าน/OAuth กลับมาที่แอปนี้)
+
+## ไอคอนแอป (ธ.ค. 2569)
+- แบบ **F "ปฏิทินบล็อก 3 มิติ"** (ผู้ใช้ขอ "ดูหนักแน่น" แล้วเลือกจาก 8 แบบ): พื้นเหลือง #fde68a, ปฏิทินขาวขอบดำหนา หัวแดง #f43f5e, เงาทึบ, เลข 31
+- `public/icon.svg` (favicon มุมโค้ง), `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (180, เต็มกรอบ), `icon-maskable-512.png` (ย่อ 78% ให้อยู่ในวงปลอดภัย) — วาดด้วย path ล้วน (เลข 31 แปลงจากฟอนต์ Inter Display Bold เป็น path แล้ว) ไม่พึ่งฟอนต์
