@@ -48,3 +48,8 @@
 - เปลี่ยนสี/ดีไซน์ครั้งหน้า ทำภาพตัวอย่างให้เลือกก่อนเสมอ
 - **หัวข้อทุกการ์ดในหน้าแรกกดเข้าหน้าของมันได้** (ผู้ใช้ขอ, มีลูกศร › `.head-link`/`.chev`): 3 เรื่องสำคัญ → `/tasks`, ประจำวัน/ทำต่อเนื่อง/ทำแล้ว → `/reminders`, สรุปวัน → `/journal`, โฟกัสสัปดาห์ → `/tasks#week`, นับถอยหลัง → แผน/แพลนทั้งปี, เป้าหมาย → `/goals`, วันสำคัญ → `/dates` — การ์ดใหม่ต้องทำแบบเดียวกัน
 - หน้าใหม่: `Tasks.jsx` (วันนี้ / งานค้าง ยกมาทีละเรื่องหรือทั้งหมด / ย้อนหลัง 30 วัน / โฟกัสสัปดาห์ + สัปดาห์ก่อน ๆ), `Journal.jsx` (สรุปวันย้อนหลังจัดกลุ่มตามเดือน + จำนวนวันที่เขียนติดกัน)
+
+## Deploy
+- GitHub: **Sttonnn/private** (branch `main`) → Vercel โปรเจกต์ `sttonnn/life-app` auto-deploy ทุกครั้งที่ push → **https://life-app-liard.vercel.app**
+- แอปเงิน (Suppa-X/money-app, https://money-app-snowy-nu.vercel.app) มีลิงก์มาที่นี่ (`LIFE_APP_URL`), แอปนี้ลิงก์กลับด้วย `MONEY_APP_URL` ใน ui.jsx
+- Supabase Auth → Redirect URLs ต้องมี `https://life-app-liard.vercel.app/**` (ลิงก์ลืมรหัสผ่าน/OAuth กลับมาที่แอปนี้)

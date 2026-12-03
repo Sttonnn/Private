@@ -26,7 +26,7 @@ function nextOccur(date: string, today: string) {
 Deno.serve(async () => {
   const priv = Deno.env.get('VAPID_PRIVATE_KEY')
   if (!priv) return new Response('missing VAPID_PRIVATE_KEY', { status: 500 })
-  webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') || 'https://money-app-snowy-nu.vercel.app', VAPID_PUBLIC_KEY, priv)
+  webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') || 'https://life-app-liard.vercel.app', VAPID_PUBLIC_KEY, priv)
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
 
   const now = new Date(Date.now() + TZ_OFFSET * 60000)
