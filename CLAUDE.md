@@ -26,3 +26,11 @@
 - ตาราง `life_day_notes` (day, text ≤80, color, holiday) อยู่ในไฟล์ migration ตั้งต้น — ถ้าผู้ใช้รัน SQL ไปก่อนเพิ่มตารางนี้ ต้องรันส่วน life_day_notes เพิ่ม
 - ปุ่ม "เติมวันหยุด" ใช้ `HOLIDAYS` ใน `src/lib/holidays.js` (2569: ม.ค.–ส.ค. ตามประกาศบริษัท PCG ของผู้ใช้, ก.ย.–ธ.ค. เติมจากวันหยุดราชการ — รอผู้ใช้ยืนยัน)
 - แตะวัน → แผ่นล่าง: แก้/ลบโน้ต, เลือกสีไฮไลต์, ติ๊กวันหยุด, "ถึงวันที่" ลงหลายวันเป็นแถบสี
+
+## ฟีเจอร์ชุด ธ.ค. 2569 (ผู้ใช้เลือก "ทำข้อ 1,2,3,5,6,7")
+1. **Streak/ความสม่ำเสมอ** (`streakOf`, `rateOf`, `consistencyGrid` ใน life.js): 🔥 วันต่อเนื่องในหน้าวันนี้/แจ้งเตือน, แตะแจ้งเตือนเพื่อดูตาราง 17 สัปดาห์ — วันนี้ที่ยังไม่ทำไม่ตัด streak, นับเฉพาะวันที่ตั้งเตือนและหลัง created_at · store โหลด logs ย้อนหลัง 400 วัน
+2. **แผนรายเดือน/ไตรมาส** (`planAt`, `goalPace`): เส้นตรงจาก `life_goals.start_value` (ค่าต้นปี) ถึงเป้าภายในเดือนของ due_date (ไม่มี = ธ.ค.), ป้าย "ตามแผน/ช้ากว่าแผน" (คลาด ≤3% ถือว่าตามแผน) + "ต้องได้อีกเดือนละ", ประวัติจริงจาก `life_goal_checkins` (บันทึกทุกครั้งที่กด + เพิ่ม) · % ความคืบหน้าเมื่อมี start_value = (ปัจจุบัน−ต้นปี)/(เป้า−ต้นปี) · ขั้นตอนย่อยกำหนดเดือนได้ (`steps[].month`) เลยเดือนแล้วขึ้น "เลยกำหนด"
+3. **ผูกแอปเงิน** (`life_goals.link` = money_saving | money_pf): อ่านตาราง accounts / account_balances / net_worth_snapshots ของแอปเงินตรง ๆ (ฐานข้อมูลเดียวกัน RLS เดียวกัน) — เงินออม = บัญชีทรัพย์สินที่ include_in_total ยกเว้น provident
+5. **วันสำคัญ** (`/dates`, ตาราง `life_anniversaries`): วนทุกปี, เตือนล่วงหน้า remind_days, การ์ดในหน้าวันนี้ และโชว์ในแพลนทั้งปี
+6. **วันลา**: `life_day_notes.leave` (vacation/sick/personal) + `half`, โควตา `life_leave_quota` — การ์ดสรุปเหนือแพลนทั้งปี, ลงวันลาจากแผ่นล่างตอนแตะวัน
+7. **แจ้งเตือนตอนปิดแอป (Web Push)**: `public/push-sw.js` (importScripts ใน vite.config), `src/lib/push.js` (VAPID public key), ตาราง `life_push_subs`/`life_push_sent`, Edge Function `supabase/functions/life-push` (verify_jwt=false, secret `VAPID_PRIVATE_KEY`) ที่ pg_cron เรียกทุก 5 นาที (`migrations/20261203000000_life_push_cron.sql`) — กันส่งซ้ำด้วยคีย์ใน life_push_sent จึงไม่ต้องมีรหัสลับตอนเรียก, เวลาเป็นเวลาไทย · เครื่องที่เปิด push แล้วจะไม่ตั้งเวลาแจ้งเตือนในแอปซ้ำ (`pushOnHere`) · iPhone ต้องเพิ่มไปหน้าจอโฮมก่อน · **private key ไม่อยู่ใน repo** (ถ้าหาย สร้างคู่ใหม่ด้วย `npx web-push generate-vapid-keys` แล้วแก้ public key ทั้งใน push.js และ index.ts)

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../lib/store'
 import { addDays, dayLabel, todayISO } from '../lib/format'
-import { DAY_NAMES, isDone, remindersOn } from '../lib/life'
+import { DAY_NAMES, consistencyGrid, isDone, rateOf, remindersOn, streakOf } from '../lib/life'
 import { notifyOn } from '../lib/notify'
 import { CatIcon, Empty, Icon, TopBar } from '../components/ui'
 import { Link } from '../lib/router'
@@ -18,8 +18,8 @@ export default function Reminders() {
   const today = todayISO()
   const [f, setF] = useState({ title: '', time: '08:00', days: [0, 1, 2, 3, 4, 5, 6], icon: 'i:other', note: '' })
   const [err, setErr] = useState('')
+  const [open, setOpen] = useState(null) // id ที่กางตารางความสม่ำเสมอ
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
-  const rate = (r) => { const due = week.filter((d) => r.days.includes(new Date(d + 'T00:00:00').getDay())); return due.length ? due.filter((d) => isDone(logs, r.id, d)).length / due.length : 0 }
 
   async function create(e) {
     e.preventDefault()
@@ -44,10 +44,11 @@ export default function Reminders() {
                 <div className={`item ${r.active ? '' : 'off'}`} key={r.id}>
                   <input type="checkbox" checked={done} disabled={!todayOn || !r.active} onChange={() => toggleDone(r, today, !done)} aria-label={`ทำแล้ววันนี้ ${r.title}`} />
                   <CatIcon value={r.icon} name={r.title} />
-                  <div className="grow">
-                    <div><b className="num">{r.time}</b> {r.title}</div>
-                    <div className="sub">{r.days.length === 7 ? 'ทุกวัน' : r.days.map((d) => DAY_NAMES[d]).join(' ')} · ทำได้ {Math.round(rate(r) * 100)}%</div>
+                  <div className="grow" role="button" tabIndex={0} onClick={() => setOpen(open === r.id ? null : r.id)} style={{ cursor: 'pointer' }}>
+                    <div><b className="num">{r.time}</b> {r.title} {(() => { const s = streakOf(r, logs, today); return s.cur > 0 && <span className="streak" title={`ดีที่สุด ${s.best} ครั้ง`}>🔥 {s.cur}</span> })()}</div>
+                    <div className="sub">{r.days.length === 7 ? 'ทุกวัน' : r.days.map((d) => DAY_NAMES[d]).join(' ')} · 30 วัน ทำได้ {Math.round(rateOf(r, logs, 30, today) * 100)}% · ดีที่สุด {streakOf(r, logs, today).best} ครั้ง</div>
                     <div className="week-dots">{week.map((d) => <i key={d} title={dayLabel(d)} className={isDone(logs, r.id, d) ? 'on' : r.days.includes(new Date(d + 'T00:00:00').getDay()) ? '' : 'skip'} />)}</div>
+                    {open === r.id && <Consistency r={r} logs={logs} today={today} />}
                   </div>
                   <label className="switch"><input type="checkbox" checked={r.active} onChange={async () => setErr(await updateReminder(r.id, { active: !r.active }))} aria-label="เปิด/ปิด" /><span /></label>
                   <button className="icon-btn sm" aria-label="ลบ" onClick={async () => window.confirm(`ลบ "${r.title}"?`) && setErr(await deleteReminder(r.id))}><Icon.trash /></button>
@@ -75,5 +76,19 @@ export default function Reminders() {
       </div>
       {err && <div className="err" role="alert">{err}</div>}
     </>
+  )
+}
+
+// ตารางความสม่ำเสมอ 17 สัปดาห์ (แถว = จ–อา, คอลัมน์ = สัปดาห์) แบบปฏิทินสีของ GitHub
+function Consistency({ r, logs, today }) {
+  const grid = consistencyGrid(r, logs, 17, today)
+  return (
+    <div className="cons" onClick={(e) => e.stopPropagation()}>
+      <div className="cons-grid" role="img" aria-label={`ความสม่ำเสมอ 17 สัปดาห์ ${r.title}`}>
+        <div className="cons-lab">{['จ', '', 'พ', '', 'ศ', '', 'อา'].map((t, i) => <span key={i}>{t}</span>)}</div>
+        {grid.map((w, i) => <div key={i} className="cons-col">{w.map((c) => <i key={c.d} className={c.st} title={dayLabel(c.d)} />)}</div>)}
+      </div>
+      <div className="cons-leg"><i className="on" />ทำแล้ว <i className="miss" />พลาด <i className="skip" />ไม่ได้ตั้ง</div>
+    </div>
   )
 }

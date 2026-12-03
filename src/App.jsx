@@ -15,9 +15,10 @@ import New from './pages/New'
 import More from './pages/More'
 import Settings from './pages/Settings'
 import Year from './pages/Year'
+import Dates from './pages/Dates'
 
 const ROUTES = {
-  '/': Today, '/goals': Goals, '/reminders': Reminders, '/plans': Plans, '/year': Year, '/plan': Plan, '/new': New, '/more': More, '/settings': Settings,
+  '/': Today, '/goals': Goals, '/reminders': Reminders, '/plans': Plans, '/year': Year, '/dates': Dates, '/plan': Plan, '/new': New, '/more': More, '/settings': Settings,
 }
 
 function Shell() {
@@ -30,7 +31,7 @@ function Shell() {
   if (session === null) return <Login />
   if (!ready) return <Setup />
   const Page = ROUTES[path] ?? Today
-  const wide = ['/', '/goals', '/reminders', '/plans', '/plan', '/year'].includes(path)
+  const wide = ['/', '/goals', '/reminders', '/plans', '/plan', '/year', '/dates'].includes(path)
   return (
     <div className="shell">
       <Sidebar />

@@ -2,6 +2,7 @@
 // ข้อจำกัด: เว็บแอปแจ้งเตือนได้เฉพาะตอนแอปเปิดอยู่ (หรือค้างอยู่เบื้องหลังไม่นาน) — ยังไม่ใช่ push จากเซิร์ฟเวอร์ตอนปิดแอป
 import { todayISO } from './format'
 import { remindersOn, isDone } from './life'
+import { pushOnHere } from './push'
 
 export const notifyOn = () => {
   try { return localStorage.getItem('notify') === '1' && 'Notification' in window && Notification.permission === 'granted' } catch { return false }
@@ -19,7 +20,8 @@ async function show(title, body, tag) {
 // ตั้งเวลาแจ้งเตือนของวันนี้ที่ยังไม่ถึงเวลาและยังไม่ได้ทำ คืนฟังก์ชันยกเลิก
 // + ตอนเปิดแอปครั้งแรกของวัน สรุปรายการที่เลยเวลาแล้วแต่ยังไม่ได้ทำ 1 ครั้ง
 export function schedule(reminders, logs) {
-  if (!notifyOn()) return () => {}
+  // เครื่องนี้รับ push จากเซิร์ฟเวอร์แล้ว ไม่ต้องตั้งเวลาในแอปซ้ำ (กันเด้งเบิ้ล)
+  if (!notifyOn() || pushOnHere()) return () => {}
   const today = todayISO(), now = new Date(), timers = []
   const list = remindersOn(reminders, today).filter((r) => !isDone(logs, r.id, today))
   const at = (r) => { const [h, m] = r.time.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d }

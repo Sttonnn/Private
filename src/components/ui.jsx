@@ -27,6 +27,7 @@ export const Icon = {
   target: () => <Svg><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" /></Svg>,
   budget: () => <Svg><path d="M12 3.5v17" /><path d="M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.6 2.6 4.5 3.2 4.5 1.6 4.5 3.3-2 3-4.5 3-4.5-1.3-4.5-3" /></Svg>,
   bill: () => <Svg><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z" /><path d="M9 8.5h6M9 12.5h6" /></Svg>,
+  gift: () => <Svg><rect x="4" y="9" width="16" height="11" rx="1.5" /><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9Zm0 0c1.5-3 5-4 5-1.5S14 9 12 9Z" /></Svg>,
   calendar: () => <Svg><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8.5 3v4M15.5 3v4" /></Svg>,
   heart: () => <Svg><path d="M12 20s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" /></Svg>,
   calc: () => <Svg><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15v2.5" /></Svg>,
@@ -56,6 +57,7 @@ export const NAV_GROUPS = [
   { title: 'ชีวิตของฉัน', items: [
     { to: '/goals', label: 'เป้าหมายประจำปี', icon: 'flag', sub: 'ตั้งเป้า ติดตามความคืบหน้าทั้งปี' },
     { to: '/reminders', label: 'แจ้งเตือนประจำวัน', icon: 'bell', sub: 'กินยา ออกกำลังกาย สิ่งที่ทำทุกวัน' },
+    { to: '/dates', label: 'วันสำคัญ', icon: 'gift', sub: 'วันเกิด ครบรอบ ต่อภาษี/ประกัน เตือนล่วงหน้า' },
     { to: '/year', label: 'แพลนทั้งปี', icon: 'calendar', sub: 'ปฏิทิน 12 เดือนในหน้าเดียว วันหยุด ไฮไลต์' },
     { to: '/plans', label: 'วันหยุด & แผน', icon: 'plane', sub: 'รวมเอกสาร ตั๋ว ใบจอง ลิงก์ เช็กลิสต์' },
   ] },

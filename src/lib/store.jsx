@@ -6,7 +6,7 @@ import { addDays, todayISO } from './format'
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
 
-const EMPTY = { profile: null, goals: [], reminders: [], logs: [], plans: [], files: [], notes: [] }
+const EMPTY = { profile: null, goals: [], reminders: [], logs: [], plans: [], files: [], notes: [], checkins: [], annivs: [], quotas: [], pushSubs: [], money: { accounts: [], balances: [], snaps: [] } }
 const BUCKET = 'life-docs'
 
 export function AppProvider({ children }) {
@@ -36,18 +36,30 @@ export function AppProvider({ children }) {
       supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
       q('life_goals').order('year', { ascending: false }).order('created_at'),
       q('life_reminders').order('time'),
-      q('life_reminder_logs').gte('day', addDays(todayISO(), -60)),
+      q('life_reminder_logs').gte('day', addDays(todayISO(), -400)).range(0, 9999),
       q('life_plans').order('start_date', { ascending: true, nullsFirst: false }),
       q('life_plan_files').order('created_at'),
       q('life_day_notes').order('day').range(0, 9999),
+      q('life_goal_checkins').order('month'),
+      q('life_anniversaries').order('date'),
+      q('life_leave_quota'),
+      supabase.from('life_push_subs').select('id, endpoint, user_agent, created_at'),
     ])
+    // ข้อมูลจากแอป "เงินของฉัน" (ฐานข้อมูลเดียวกัน) สำหรับเป้าหมายที่ผูกยอดเงินออม/กองทุนฯ — โหลดไม่ได้ก็ไม่เป็นไร
+    const y0 = `${Number(todayISO().slice(0, 4)) - 1}-01`
+    const mres = await Promise.all([
+      supabase.from('accounts').select('id, name, kind, balance, include_in_total'),
+      supabase.from('account_balances').select('account_id, month, amount').gte('month', y0).range(0, 9999),
+      supabase.from('net_worth_snapshots').select('month, assets, provident_fund').gte('month', y0).order('month'),
+    ])
+    const money = { accounts: mres[0].data || [], balances: mres[1].data || [], snaps: mres[2].data || [] }
     // ยังไม่ได้รัน SQL สร้างตาราง → แสดงหน้าตั้งค่าเริ่มต้นแทนการพัง
     const missing = res.slice(1).some((r) => r.error && /does not exist|schema cache|relation/i.test(r.error.message))
     setReady(!missing)
     const failed = res.find((r) => r.error)
     if (missing) setData({ ...EMPTY, profile: res[0].data })
     else if (failed) setError(failed.error.message)
-    else setData({ profile: res[0].data, goals: res[1].data, reminders: res[2].data, logs: res[3].data, plans: res[4].data, files: res[5].data, notes: res[6].data })
+    else setData({ profile: res[0].data, goals: res[1].data, reminders: res[2].data, logs: res[3].data, plans: res[4].data, files: res[5].data, notes: res[6].data, checkins: res[7].data, annivs: res[8].data, quotas: res[9].data, pushSubs: res[10].data, money })
     setLoading(false)
   }, [userId])
 
@@ -107,6 +119,17 @@ export function AppProvider({ children }) {
     addNotes: (rows) => run(supabase.from('life_day_notes').insert(rows)),
     updateNote: (id, patch) => run(supabase.from('life_day_notes').update(patch).eq('id', id)),
     deleteNote: (id) => run(supabase.from('life_day_notes').delete().eq('id', id)),
+    // บันทึกค่าความคืบหน้าของเดือนนั้น (ทับค่าเดิมของเดือนเดียวกัน)
+    setCheckin: (goalId, month, value) => run(supabase.from('life_goal_checkins').upsert({ goal_id: goalId, month, value }, { onConflict: 'goal_id,month' })),
+    // วันสำคัญที่วนทุกปี
+    addAnniv: (row) => run(supabase.from('life_anniversaries').insert(row)),
+    updateAnniv: (id, patch) => run(supabase.from('life_anniversaries').update(patch).eq('id', id)),
+    deleteAnniv: (id) => run(supabase.from('life_anniversaries').delete().eq('id', id)),
+    // โควตาวันลาต่อปี
+    setQuota: (year, kind, days) => run(supabase.from('life_leave_quota').upsert({ user_id: userId, year, kind, days }, { onConflict: 'user_id,year,kind' })),
+    // อุปกรณ์รับแจ้งเตือนตอนปิดแอป
+    savePushSub: (sub) => run(supabase.from('life_push_subs').upsert({ ...sub, user_agent: navigator.userAgent.slice(0, 200) }, { onConflict: 'endpoint' })),
+    deletePushSub: (endpoint) => run(supabase.from('life_push_subs').delete().eq('endpoint', endpoint)),
     updateProfile: (patch) => run(supabase.from('profiles').update(patch).eq('id', userId)),
     signOut: () => supabase.auth.signOut(),
     clearRecovery: () => setRecovery(false),

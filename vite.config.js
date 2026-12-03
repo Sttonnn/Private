@@ -8,8 +8,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // อัปเดตทันทีเมื่อ deploy ใหม่: service worker ตัวใหม่เข้าคุมหน้าเลย + ลบแคชรุ่นเก่า
-      workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true },
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true, importScripts: ['push-sw.js'] },
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js'],
       manifest: {
         name: 'ชีวิตของฉัน',
         short_name: 'ชีวิตของฉัน',

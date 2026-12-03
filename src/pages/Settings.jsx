@@ -3,9 +3,12 @@ import { useApp } from '../lib/store'
 import { MONEY_APP_URL, TopBar } from '../components/ui'
 import { getTheme, setTheme } from '../lib/theme'
 import { notifyOn } from '../lib/notify'
+import { disablePush, enablePush, isIOS, isStandalone, pushOnHere } from '../lib/push'
 
 export default function Settings() {
-  const { profile, updateProfile, signOut, session } = useApp()
+  const { profile, updateProfile, signOut, session, pushSubs, savePushSub, deletePushSub } = useApp()
+  const [push, setPush] = useState(pushOnHere)
+  const [busy, setBusy] = useState(false)
   const [theme, setThemeState] = useState(getTheme())
   const pick = (t) => { setTheme(t); setThemeState(t) }
   const [name, setName] = useState(profile?.display_name ?? '')
@@ -53,7 +56,19 @@ export default function Settings() {
       <div className="card section">
         <div className="row between"><h2 style={{ margin: 0 }}>แจ้งเตือนบนเครื่อง</h2>
           <label className="switch"><input type="checkbox" checked={notify} onChange={toggleNotify} aria-label="เปิด/ปิดแจ้งเตือน" /><span /></label></div>
-        <p className="sub" style={{ marginBottom: 0 }}>เด้งเตือนตามเวลาของแจ้งเตือนประจำวัน + สรุปรายการที่ยังไม่ได้ทำวันละครั้ง · ทำงานขณะเปิดแอปอยู่ (ยังไม่ใช่ push ตอนปิดแอป) · iPhone ต้องเพิ่มแอปไปยังหน้าจอโฮมก่อน</p>
+        <p className="sub" style={{ marginBottom: 0 }}>เด้งเตือนตามเวลาของแจ้งเตือนประจำวัน + สรุปรายการที่ยังไม่ได้ทำวันละครั้ง · ทำงานขณะเปิดแอปอยู่ · ถ้าเปิด "แจ้งเตือนแม้ปิดแอป" ด้านล่างแล้ว ไม่ต้องเปิดอันนี้</p>
+      </div>
+
+      <div className="card section">
+        <div className="row between"><h2 style={{ margin: 0 }}>แจ้งเตือนแม้ปิดแอป</h2>
+          <label className="switch"><input type="checkbox" checked={push} disabled={busy} aria-label="เปิด/ปิดแจ้งเตือนตอนปิดแอป" onChange={async () => {
+            setBusy(true)
+            const e2 = push ? await disablePush(deletePushSub) : await enablePush(savePushSub)
+            setBusy(false); setErr(e2)
+            if (!e2) { setPush(!push); setMsg(push ? '' : 'เปิดแล้ว เครื่องนี้จะได้รับแจ้งเตือนแม้ปิดแอป') }
+          }} /><span /></label></div>
+        <p className="sub" style={{ marginBottom: 0 }}>เซิร์ฟเวอร์ส่งให้ตามเวลา: แจ้งเตือนประจำวันที่ยังไม่ได้ติ๊ก, วันสำคัญล่วงหน้า, แผนที่เริ่มพรุ่งนี้ (8 โมงเช้า) · เปิดแยกทีละเครื่อง{pushSubs.length ? ` · ตอนนี้รับอยู่ ${pushSubs.length} เครื่อง` : ''}</p>
+        {isIOS() && !isStandalone() && <div className="note" style={{ marginTop: 8 }}>iPhone/iPad: กดปุ่มแชร์ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดแอปจากไอคอนก่อน จึงจะเปิดสวิตช์นี้ได้</div>}
       </div>
 
       <div className="card section">

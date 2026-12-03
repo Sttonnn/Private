@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../lib/store'
 import { addDays, todayISO } from '../lib/format'
-import { DAY_NAMES, kindOf } from '../lib/life'
+import { DAY_NAMES, LEAVE_KINDS, annivKind, kindOf, leaveKind, leaveUsed } from '../lib/life'
 import { HOLIDAYS, NOTE_COLORS } from '../lib/holidays'
 import { TopBar } from '../components/ui'
 import { Link } from '../lib/router'
@@ -14,7 +14,7 @@ const PLAN_COLOR = { holiday: 'yellow', travel: 'pink', event: 'green', work: 'b
 
 // แพลนทั้งปี: 12 คอลัมน์เดือน × วันที่ 1–31 แบบปฏิทินที่ผู้ใช้วาดเอง (Plan Y2026)
 export default function Year() {
-  const { notes, plans, addNote, addNotes, updateNote, deleteNote } = useApp()
+  const { notes, plans, annivs, quotas, setQuota, addNote, addNotes, updateNote, deleteNote } = useApp()
   const today = todayISO()
   const [year, setYear] = useState(Number(today.slice(0, 4)))
   const [sel, setSel] = useState(null) // วันที่ที่แตะ (ISO)
@@ -29,6 +29,15 @@ export default function Year() {
   // แผนที่ทับวันนั้น (เฉพาะแผนที่มีวันที่)
   const plansOn = (d) => plans.filter((p) => p.start_date && p.start_date <= d && (p.end_date || p.start_date) >= d)
 
+  // วันสำคัญที่วนทุกปี → 'MM-DD' → รายการ
+  const annivBy = useMemo(() => {
+    const m = {}
+    for (const a of annivs) (m[a.date.slice(5)] ||= []).push(a)
+    return m
+  }, [annivs])
+  const used = leaveUsed(notes, year)
+  const quota = (k) => Number(quotas.find((q) => q.year === year && q.kind === k)?.days ?? 0)
+  const [editQ, setEditQ] = useState(false)
   const yearNotes = notes.filter((n) => n.day.startsWith(`${year}-`))
   const holidayCount = new Set(yearNotes.filter((n) => n.holiday).map((n) => n.day)).size
   const preset = HOLIDAYS[year]
@@ -48,6 +57,8 @@ export default function Year() {
     const ns = byDay[day] || []
     const hol = ns.some((n) => n.holiday)
     const note = ns.find((n) => !n.holiday) || ns[0]
+    const lv = ns.find((n) => n.leave)
+    const an = annivBy[day.slice(5)] || []
     const ps = plansOn(day)
     const p = ps[0]
     // หัว/ท้ายของแถบแผน (ไว้ทำมุมโค้ง)
@@ -59,11 +70,12 @@ export default function Year() {
       hol ? 'hol' : '',
       note && !note.holiday ? `hl-${note.color}` : '',
       day === today ? 'today' : '',
+      lv ? 'lv' : '',
       p ? `pl pl-${PLAN_COLOR[p.kind] || 'purple'}` : '',
       pStart ? 'pl-s' : '',
       pEnd ? 'pl-e' : '',
     ].filter(Boolean).join(' ')
-    const label = [note?.text, pStart ? p.title : ''].filter(Boolean)
+    const label = [lv && !lv.text ? `ลา${leaveKind(lv.leave).short}${lv.half ? '½' : ''}` : '', note?.text, ...an.map((a) => `${annivKind(a.kind).emoji}${a.title}`), pStart ? p.title : ''].filter(Boolean)
     return (
       <td key={m} className={cls}>
         <button type="button" onClick={() => setSel(day)} aria-label={`${d} ${MONTHS[m]} ${label.join(' · ')}`}>
@@ -91,6 +103,23 @@ export default function Year() {
           <span><i className="lg today" />วันนี้</span>
         </div>
       </div>
+      <div className="card leave-card">
+        <div className="leave-row">
+          {LEAVE_KINDS.map((k) => {
+            const q = quota(k.key), u = used[k.key]
+            return (
+              <div key={k.key} className="leave-box">
+                <span className="sub">{k.label}</span>
+                {editQ
+                  ? <input className="input num" inputMode="decimal" defaultValue={q || ''} placeholder="สิทธิ์ (วัน)" aria-label={`สิทธิ์${k.label}`} onBlur={(e) => Number(e.target.value) !== q && setQuota(year, k.key, Number(e.target.value) || 0)} />
+                  : <b className="num">{u}<small>{q ? ` / ${q}` : ''} วัน</small></b>}
+                {!editQ && q > 0 && <span className={`sub ${q - u < 0 ? 'over' : ''}`}>เหลือ {q - u}</span>}
+              </div>
+            )
+          })}
+          <button className="chip" onClick={() => setEditQ(!editQ)}>{editQ ? 'เสร็จ' : 'ตั้งสิทธิ์วันลา'}</button>
+        </div>
+      </div>
       <div className="card yr-card">
         <div className="yr-scroll">
           <table className="yr">
@@ -116,6 +145,8 @@ function DaySheet({ day, notes, plans, onClose, api }) {
   const [color, setColor] = useState('yellow')
   const [holiday, setHoliday] = useState(false)
   const [until, setUntil] = useState('')
+  const [leave, setLeave] = useState('')
+  const [half, setHalf] = useState(false)
   const [err, setErr] = useState('')
   const d = new Date(day)
   const title = `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`
@@ -125,7 +156,7 @@ function DaySheet({ day, notes, plans, onClose, api }) {
     // ถ้าเลือก "ถึงวันที่" จะลงโน้ตทุกวันในช่วง (เป็นแถบสีต่อเนื่อง) ข้อความไว้ที่วันแรก
     const rows = []
     const end = until && until > day ? until : day
-    for (let x = day, i = 0; x <= end && i < 62; x = addDays(x, 1), i++) rows.push({ day: x, text: i === 0 ? text.trim() : '', color, holiday })
+    for (let x = day, i = 0; x <= end && i < 62; x = addDays(x, 1), i++) rows.push({ day: x, text: i === 0 ? text.trim() : '', color: leave && color === 'yellow' ? 'orange' : color, holiday, leave: leave || null, half: !!leave && half })
     const r = rows.length > 1 ? await api.addNotes(rows) : await api.addNote(rows[0])
     if (r?.error) setErr(r.error)
     else onClose()
@@ -151,7 +182,8 @@ function DaySheet({ day, notes, plans, onClose, api }) {
               <div key={n.id} className="item">
                 <span className={`yr-dot ${n.holiday ? 'hol' : `hl-${n.color}`}`} />
                 <input className="input grow" maxLength={80} defaultValue={n.text} placeholder={n.holiday ? 'วันหยุด' : 'ไฮไลต์'} onBlur={(e) => e.target.value !== n.text && api.updateNote(n.id, { text: e.target.value.trim() })} />
-                <button className="chip" onClick={() => api.updateNote(n.id, { holiday: !n.holiday })}>{n.holiday ? 'วันหยุด ✓' : 'วันหยุด'}</button>
+                {n.leave ? <span className="tag warn">ลา{leaveKind(n.leave).short}{n.half ? ' ½' : ''}</span>
+                  : <button className="chip" onClick={() => api.updateNote(n.id, { holiday: !n.holiday })}>{n.holiday ? 'วันหยุด ✓' : 'วันหยุด'}</button>}
                 <button className="chip" onClick={() => api.deleteNote(n.id)} aria-label="ลบ">ลบ</button>
               </div>
             ))}
@@ -161,11 +193,16 @@ function DaySheet({ day, notes, plans, onClose, api }) {
           <input className="input" maxLength={80} placeholder="จดสั้น ๆ เช่น Osaka, ลาพักร้อน, วันเกิดแม่" value={text} onChange={(e) => setText(e.target.value)} />
           <div className="yr-colors">
             {NOTE_COLORS.map((c) => <button type="button" key={c.key} className={`yr-swatch hl-${c.key} ${color === c.key && !holiday ? 'on' : ''}`} onClick={() => { setColor(c.key); setHoliday(false) }} aria-label={c.label} />)}
-            <button type="button" className={`chip ${holiday ? 'on' : ''}`} onClick={() => setHoliday(!holiday)}>วันหยุด</button>
+            <button type="button" className={`chip ${holiday ? 'on' : ''}`} onClick={() => { setHoliday(!holiday); setLeave('') }}>วันหยุด</button>
+          </div>
+          <div className="yr-colors">
+            <span className="sub">วันลา:</span>
+            {LEAVE_KINDS.map((k) => <button type="button" key={k.key} className={`chip ${leave === k.key ? 'on' : ''}`} onClick={() => { setLeave(leave === k.key ? '' : k.key); setHoliday(false) }}>{k.short}</button>)}
+            {leave && <button type="button" className={`chip ${half ? 'on' : ''}`} onClick={() => setHalf(!half)}>ครึ่งวัน</button>}
           </div>
           <label className="field"><span>ถึงวันที่ (ถ้าหลายวัน)</span><input className="input" type="date" min={day} value={until} onChange={(e) => setUntil(e.target.value)} /></label>
           <div className="grid2">
-            <button className="btn primary" disabled={!text.trim() && !holiday && !until}>บันทึก</button>
+            <button className="btn primary" disabled={!text.trim() && !holiday && !until && !leave}>บันทึก</button>
             <Link to={`/plans`} className="btn ghost">สร้างแผน ›</Link>
           </div>
           {err && <div className="err" role="alert">{err}</div>}

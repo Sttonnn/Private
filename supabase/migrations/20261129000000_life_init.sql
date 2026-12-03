@@ -78,10 +78,65 @@ create table if not exists public.life_day_notes (
   created_at  timestamptz not null default now()
 );
 
+-- 5) ส่วนเพิ่ม ธ.ค. 2569 (เขียนแบบรันซ้ำได้ ถ้าเคยรันไฟล์นี้ไปแล้ว รันทั้งไฟล์ใหม่อีกครั้งได้เลย)
+-- 5.1 เป้าหมาย: ค่าเริ่มต้นต้นปี (ไว้คิดแผนรายเดือน) + ผูกกับข้อมูลจากแอปเงิน
+alter table public.life_goals add column if not exists start_value numeric(14,2) not null default 0;
+alter table public.life_goals add column if not exists link text check (link in ('money_saving', 'money_pf'));
+-- ประวัติความคืบหน้ารายเดือน (1 แถวต่อเป้าหมายต่อเดือน) ไว้เทียบ "ตามแผน / ช้ากว่าแผน"
+create table if not exists public.life_goal_checkins (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade default auth.uid(),
+  goal_id     uuid not null references public.life_goals (id) on delete cascade,
+  month       text not null check (month ~ '^[0-9]{4}-[0-9]{2}$'),
+  value       numeric(14,2) not null default 0,
+  created_at  timestamptz not null default now(),
+  unique (goal_id, month)
+);
+
+-- 5.2 วันสำคัญที่วนทุกปี (วันเกิด ครบรอบ ต่อภาษี/ประกัน/พาสปอร์ต)
+create table if not exists public.life_anniversaries (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade default auth.uid(),
+  title       text not null check (char_length(title) between 1 and 120),
+  date        date not null,                   -- วันที่ครั้งแรก/ปีเกิด (ใช้แค่วัน-เดือนในการวนรอบ ปีไว้คำนวณ "ครบกี่ปี")
+  kind        text not null default 'birthday' check (kind in ('birthday', 'anniversary', 'renewal', 'other')),
+  remind_days int not null default 7 check (remind_days between 0 and 90),
+  note        text not null default '' check (char_length(note) <= 500),
+  created_at  timestamptz not null default now()
+);
+
+-- 5.3 วันลา: ติดกับโน้ตรายวันในแพลนทั้งปี + โควตาวันลาต่อปี
+alter table public.life_day_notes add column if not exists leave text check (leave in ('vacation', 'sick', 'personal'));
+alter table public.life_day_notes add column if not exists half boolean not null default false;
+create table if not exists public.life_leave_quota (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade default auth.uid(),
+  year        int not null,
+  kind        text not null check (kind in ('vacation', 'sick', 'personal')),
+  days        numeric(5,1) not null default 0,
+  unique (user_id, year, kind)
+);
+
+-- 5.4 แจ้งเตือนตอนปิดแอป (Web Push): อุปกรณ์ที่สมัครรับ + บันทึกที่ส่งแล้ว (กันส่งซ้ำ)
+create table if not exists public.life_push_subs (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade default auth.uid(),
+  endpoint    text not null unique,
+  p256dh      text not null,
+  auth        text not null,
+  user_agent  text not null default '',
+  created_at  timestamptz not null default now()
+);
+create table if not exists public.life_push_sent (
+  key         text primary key,                -- เช่น r:<reminder_id>:<วันที่>
+  created_at  timestamptz not null default now()
+);
+alter table public.life_push_sent enable row level security;   -- ไม่มี policy = แอปอ่าน/เขียนไม่ได้ ใช้ได้เฉพาะ Edge Function (service role)
+
 do $$
 declare t text;
 begin
-  foreach t in array array['life_goals', 'life_reminders', 'life_reminder_logs', 'life_plans', 'life_plan_files', 'life_day_notes'] loop
+  foreach t in array array['life_goals', 'life_reminders', 'life_reminder_logs', 'life_plans', 'life_plan_files', 'life_day_notes', 'life_goal_checkins', 'life_anniversaries', 'life_leave_quota', 'life_push_subs'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "%1$s: owner" on public.%1$I', t);
     execute format('create policy "%1$s: owner" on public.%1$I for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id)', t);

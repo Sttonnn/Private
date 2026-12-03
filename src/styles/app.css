@@ -1037,3 +1037,39 @@ details.fold[open] > summary { margin-bottom: 4px; }
 .yr-cell.hol .yr-txt { color: #b91c1c; }
 :root:not([data-theme="sky"]) .yr-cell.hol .yr-txt { color: #fda4af; }
 .yr-txt { font-weight: 500; }
+
+/* ===== ฟีเจอร์เพิ่ม ธ.ค. 2569: streak, ตารางความสม่ำเสมอ, แผนรายเดือน, วันสำคัญ, วันลา ===== */
+.streak { font-size: 13px; font-weight: 700; color: #ea580c; white-space: nowrap; }
+.cons { margin-top: 8px; }
+.cons-grid { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 2px; }
+.cons-lab, .cons-col { display: grid; grid-template-rows: repeat(7, 12px); gap: 3px; }
+.cons-lab span { font-size: 9px; line-height: 12px; color: var(--muted); width: 14px; }
+.cons-col i, .cons-leg i { width: 12px; height: 12px; border-radius: 3px; background: var(--soft); border: 1px solid var(--line); display: inline-block; }
+.cons-col i.on, .cons-leg i.on { background: #10b981; border-color: #10b981; }
+.cons-col i.miss, .cons-leg i.miss { background: rgba(244, 63, 94, 0.25); border-color: rgba(244, 63, 94, 0.35); }
+.cons-col i.skip, .cons-leg i.skip { background: transparent; border-style: dashed; }
+.cons-col i.future, .cons-col i.before { opacity: 0.35; }
+.cons-leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.cons-leg i { margin-left: 6px; }
+.goal-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.tag.warn { background: rgba(251, 146, 60, 0.18); color: #c2410c; }
+:root:not([data-theme="sky"]) .tag.warn { color: #fdba74; }
+.plan-tbl { border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+.plan-tbl table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+.plan-tbl th { text-align: right; font-weight: 600; color: var(--muted); font-size: 12.5px; padding: 4px 6px; }
+.plan-tbl th:first-child, .plan-tbl td:first-child { text-align: left; }
+.plan-tbl td { text-align: right; padding: 5px 6px; border-top: 1px solid var(--line); }
+.plan-tbl tr.cur td { background: var(--gold-soft, rgba(99, 102, 241, 0.12)); font-weight: 700; }
+.ok-dot { color: #059669; font-weight: 700; } .bad-dot { color: #e11d48; font-size: 12px; font-weight: 700; }
+.sm-sel { width: auto; display: inline-block; padding: 2px 6px; min-height: 0; height: 30px; font-size: 13px; margin-left: 6px; }
+.anniv-emoji { font-size: 24px; width: 36px; text-align: center; flex: none; }
+.leave-card { padding: 10px 14px; margin-bottom: 10px; }
+.leave-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.leave-box { display: flex; flex-direction: column; min-width: 92px; }
+.leave-box b { font-size: 20px; } .leave-box b small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.leave-box .input { width: 100px; height: 34px; }
+.leave-box .over { color: #e11d48; }
+.yr-cell.lv button { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(234, 88, 12, 0.16) 6px 8px); }
+/* ชิปที่เลือก: --on-bg เป็น gradient ใช้เป็น background-color ไม่ได้ ต้องใช้ background */
+.chip.on, :root[data-theme="sky"] .chip.on, :root[data-theme="light"] .chip.on { background: var(--accent); color: #fff; border-color: transparent; }
+.sub .sm-sel { vertical-align: middle; }
