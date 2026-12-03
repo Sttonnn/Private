@@ -87,7 +87,7 @@ export default function Today() {
 
       <div className="ab-a">
         <section className="card tile t-tasks">
-          <div className="card-head"><h2>⭐ 3 เรื่องสำคัญวันนี้</h2><span className="sub">{dayTasks.filter((t) => t.done).length}/{Math.max(dayTasks.length, 3)}</span></div>
+          <div className="card-head"><Link to="/tasks" className="head-link"><h2>⭐ 3 เรื่องสำคัญวันนี้ <span className="chev" aria-hidden="true">›</span></h2></Link><span className="sub">{dayTasks.filter((t) => t.done).length}/{Math.max(dayTasks.length, 3)}</span></div>
           {carried.length > 0 && (
             <button className="carry" onClick={() => moveTasks(carried.map((t) => t.id), today)}>
               ↪ ค้างจากวันก่อน {carried.length} เรื่อง: {carried.slice(0, 2).map((t) => t.text).join(', ')}{carried.length > 2 ? '…' : ''} · <b>ยกมาวันนี้</b>
@@ -104,7 +104,7 @@ export default function Today() {
 
         <section className="card tile c-pink">
           <div className="card-head">
-            <h2>⏰ ประจำวัน</h2>
+            <Link to="/reminders" className="head-link"><h2>⏰ ประจำวัน <span className="chev" aria-hidden="true">›</span></h2></Link>
             {bestNow > 0 ? <span className="pill-fire">🔥 {bestNow} วันติด</span> : <Link to="/reminders" className="link">จัดการ ›</Link>}
           </div>
           {todays.length === 0 && <div className="sub">ยังไม่มีแจ้งเตือนของวันนี้ <Link to="/reminders" className="link">+ เพิ่ม</Link></div>}
@@ -126,23 +126,26 @@ export default function Today() {
 
         {/* สรุปวัน: ก่อน 6 โมงเย็นเป็นปุ่มชวน, หลังจากนั้นเปิดฟอร์มเลย, บันทึกแล้วแสดงข้อความ */}
         {jr && !jOpen ? (
-          <button className="card tile ab-journal saved c-sky" onClick={() => setJOpen(true)}>
-            <span className="sub">🌙 สรุปวันนี้ · แตะเพื่อแก้</span>
-            <span>{jr.summary || '—'}</span>
-            {jr.gratitude && <span className="sub">🙏 {jr.gratitude}</span>}
-          </button>
+          <div className="card tile c-sky">
+            <div className="card-head"><Link to="/journal" className="head-link"><h2>🌙 สรุปวันนี้ <span className="chev" aria-hidden="true">›</span></h2></Link><button className="chip" onClick={() => setJOpen(true)}>แก้</button></div>
+            <div>{jr.summary || '—'}</div>
+            {jr.gratitude && <div className="sub">🙏 {jr.gratitude}</div>}
+          </div>
         ) : jOpen || hour >= 18 ? (
           <form className="card tile ab-journal c-sky" onSubmit={async (e) => { e.preventDefault(); if (!(await saveJournal(today, { summary: jf.summary.trim(), gratitude: jf.gratitude.trim() }))) setJOpen(false) }}>
-            <h2>🌙 สรุปวันนี้</h2>
+            <Link to="/journal" className="head-link"><h2>🌙 สรุปวันนี้ <span className="chev" aria-hidden="true">›</span></h2></Link>
             <input className="input" maxLength={300} placeholder="วันนี้เป็นยังไงบ้าง 1 บรรทัด" value={jf.summary} onChange={(e) => setJf({ ...jf, summary: e.target.value })} />
             <input className="input" maxLength={200} placeholder="ขอบคุณ 1 เรื่องวันนี้" value={jf.gratitude} onChange={(e) => setJf({ ...jf, gratitude: e.target.value })} style={{ marginTop: 8 }} />
             <button className="btn primary block" style={{ marginTop: 10 }} disabled={!jf.summary.trim() && !jf.gratitude.trim()}>บันทึก</button>
           </form>
         ) : (
-          <button className="ab-night c-sky" onClick={() => setJOpen(true)}>
-            <b>🌙 คืนนี้</b>
-            <span>สรุปวันนี้ 1 บรรทัด + ขอบคุณ 1 เรื่อง</span>
-          </button>
+          <div className="ab-night c-sky">
+            <button className="ab-night-main" onClick={() => setJOpen(true)}>
+              <b>🌙 คืนนี้</b>
+              <span>สรุปวันนี้ 1 บรรทัด + ขอบคุณ 1 เรื่อง</span>
+            </button>
+            <Link to="/journal" className="ab-night-link">ย้อนหลัง ›</Link>
+          </div>
         )}
       </div>
 
@@ -200,7 +203,7 @@ export default function Today() {
 
 
         <section className="bt bt-big bt-focus c-lilac">
-          <div className="row between"><b>🗓 โฟกัสสัปดาห์นี้</b><span className="sub">{focus.filter((t) => t.done).length}/{focus.length} · {shortDate(weekStart)}–{shortDate(addDays(weekStart, 6))}</span></div>
+          <div className="row between"><Link to="/tasks#week" className="head-link"><b>🗓 โฟกัสสัปดาห์นี้ <span className="chev" aria-hidden="true">›</span></b></Link><span className="sub">{focus.filter((t) => t.done).length}/{focus.length} · {shortDate(weekStart)}–{shortDate(addDays(weekStart, 6))}</span></div>
           <div className="list">{focus.map(row)}</div>
           {focus.length < 5 && (
             <form className="row" onSubmit={addFocus} style={{ marginTop: 6 }}>
