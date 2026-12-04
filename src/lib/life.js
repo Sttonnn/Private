@@ -192,3 +192,46 @@ export function leaveUsed(notes, year) {
   for (const n of notes) if (n.leave && n.day.startsWith(`${year}-`)) out[n.leave] += n.half ? 0.5 : 1
   return out
 }
+
+// ===== สัตว์เลี้ยง =====
+export const PET_KINDS = [
+  { key: 'dog', label: 'สุนัข', emoji: '🐶' }, { key: 'cat', label: 'แมว', emoji: '🐱' }, { key: 'rabbit', label: 'กระต่าย', emoji: '🐰' },
+  { key: 'bird', label: 'นก', emoji: '🐦' }, { key: 'fish', label: 'ปลา', emoji: '🐟' }, { key: 'hamster', label: 'แฮมสเตอร์', emoji: '🐹' },
+  { key: 'other', label: 'อื่น ๆ', emoji: '🐾' },
+]
+export const petKind = (k) => PET_KINDS.find((x) => x.key === k) ?? PET_KINDS[PET_KINDS.length - 1]
+export const PET_LOG_KINDS = [
+  { key: 'vaccine', label: 'วัคซีน', emoji: '💉', next: 12 }, { key: 'vet', label: 'หาหมอ', emoji: '🩺', next: 0 },
+  { key: 'med', label: 'ยา/ถ่ายพยาธิ/หยดเห็บ', emoji: '💊', next: 3 }, { key: 'groom', label: 'อาบน้ำ/ตัดขน', emoji: '🛁', next: 1 },
+  { key: 'weight', label: 'ชั่งน้ำหนัก', emoji: '⚖️', next: 0 }, { key: 'food', label: 'อาหาร/ของใช้', emoji: '🍖', next: 0 },
+  { key: 'other', label: 'อื่น ๆ', emoji: '📝', next: 0 },
+]
+export const petLogKind = (k) => PET_LOG_KINDS.find((x) => x.key === k) ?? PET_LOG_KINDS[PET_LOG_KINDS.length - 1]
+// อายุ: "2 ปี 3 เดือน" / "5 เดือน"
+export function petAge(birth, today = todayISO()) {
+  if (!birth) return ''
+  let m = (Number(today.slice(0, 4)) - Number(birth.slice(0, 4))) * 12 + Number(today.slice(5, 7)) - Number(birth.slice(5, 7))
+  if (Number(today.slice(8, 10)) < Number(birth.slice(8, 10))) m--
+  if (m < 0) return ''
+  const y = Math.floor(m / 12), mm = m % 12
+  return y ? `${y} ปี${mm ? ` ${mm} เดือน` : ''}` : `${mm} เดือน`
+}
+// นัดที่ยังไม่ผ่าน (รวมที่เลยกำหนดแล้วแต่ยังไม่มีบันทึกใหม่ประเภทเดียวกันหลังจากนั้น) เรียงตามวัน
+export function petDues(logs, today = todayISO()) {
+  const out = []
+  for (const l of logs) {
+    if (!l.next_due) continue
+    // ถ้ามีบันทึกประเภท+ชื่อเดียวกันที่ทำหลังจากนี้แล้ว ถือว่านัดนี้ทำไปแล้ว
+    const done = logs.some((x) => x.pet_id === l.pet_id && x.kind === l.kind && (x.title || '') === (l.title || '') && x.day > l.day)
+    if (done) continue
+    const days = Math.round((new Date(l.next_due + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000)
+    out.push({ log: l, days })
+  }
+  return out.sort((a, b) => a.days - b.days)
+}
+// เพิ่มเดือนให้วันที่ ISO
+export function addMonthsISO(iso, n) {
+  const d = new Date(iso + 'T00:00:00'); const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n)
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()))
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}

@@ -1,6 +1,6 @@
 // Edge Function "life-push": ส่งแจ้งเตือนตอนแอปปิด (Web Push) ให้ผู้ใช้แอป "ชีวิตของฉัน"
 // pg_cron เรียกทุก 5 นาที (ดู migrations/20261203000000_life_push_cron.sql) — deploy แบบ verify_jwt = false
-// ส่ง: (1) แจ้งเตือนประจำวันที่ถึงเวลาและยังไม่ได้ติ๊ก (2) วันสำคัญล่วงหน้าตามที่ตั้ง + วันจริง (3) แผนที่เริ่มพรุ่งนี้ (4) 21:30 ชวนสรุปวัน
+// ส่ง: (1) แจ้งเตือนประจำวันที่ถึงเวลาและยังไม่ได้ติ๊ก (2) วันสำคัญล่วงหน้าตามที่ตั้ง + วันจริง (3) แผนที่เริ่มพรุ่งนี้ (4) 21:30 ชวนสรุปวัน (5) นัดสัตว์เลี้ยง
 // กันส่งซ้ำด้วยตาราง life_push_sent (key ไม่ซ้ำ) จึงเรียกซ้ำกี่ครั้งก็ไม่ส่งเบิ้ล ไม่ต้องมีรหัสลับ
 // secret ที่ต้องตั้ง: VAPID_PRIVATE_KEY (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY มีให้อัตโนมัติ)
 import webpush from 'npm:web-push@3.6.7'
@@ -50,7 +50,7 @@ Deno.serve(async () => {
     out.push({ user: r.user_id, key: `r:${r.id}:${today}`, title: `⏰ ${r.title}`, body: r.note || `ถึงเวลา ${r.time} แล้ว`, url: '/' })
   }
 
-  // (4) 21:30 ชวนสรุปวัน (เฉพาะคนที่เคยเขียนสรุปวันแล้ว และวันนี้ยังไม่ได้เขียน)
+  // (4) 21:30 ชวนสรุปวัน (5) นัดสัตว์เลี้ยง (เฉพาะคนที่เคยเขียนสรุปวันแล้ว และวันนี้ยังไม่ได้เขียน)
   const J = 21 * 60 + 30
   if (J <= nowMin && J > nowMin - WINDOW) {
     const { data: js } = await sb.from('life_journal').select('user_id, day').in('user_id', users).gte('day', isoOf(new Date(now.getTime() - 30 * 86400000)))
@@ -69,6 +69,21 @@ Deno.serve(async () => {
       const yrs = a.kind !== 'renewal' && n.years > 0 ? ` (ครบ ${n.years} ปี)` : ''
       const when = n.days === 0 ? 'วันนี้' : n.days === 1 ? 'พรุ่งนี้' : `อีก ${n.days} วัน`
       out.push({ user: a.user_id, key: `a:${a.id}:${n.date}:${n.days}`, title: `${a.kind === 'birthday' ? '🎂' : a.kind === 'renewal' ? '📄' : '⭐'} ${when}: ${a.title}`, body: `${n.date}${yrs}`, url: '/dates' })
+    }
+    // (5) นัดสัตว์เลี้ยง: เตือนล่วงหน้า 3 วัน และวันนัด (ข้ามถ้ามีบันทึกประเภท+ชื่อเดียวกันหลังจากนั้นแล้ว)
+    const in3 = isoOf(new Date(now.getTime() + 3 * 86400000))
+    const [{ data: plogs }, { data: pets }] = await Promise.all([
+      sb.from('life_pet_logs').select('id, user_id, pet_id, kind, title, day, next_due').in('user_id', users).gte('next_due', today).lte('next_due', in3),
+      sb.from('life_pets').select('id, name').in('user_id', users),
+    ])
+    const PK: Record<string, string> = { vaccine: '💉 วัคซีน', vet: '🩺 หาหมอ', med: '💊 ยา', groom: '🛁 อาบน้ำ/ตัดขน', weight: '⚖️ ชั่งน้ำหนัก', food: '🍖 อาหาร', other: '📝 นัด' }
+    for (const l of plogs || []) {
+      const days = daysBetween(today, l.next_due)
+      if (days !== 0 && days !== 3) continue
+      const { data: later } = await sb.from('life_pet_logs').select('id').eq('pet_id', l.pet_id).eq('kind', l.kind).eq('title', l.title || '').gt('day', l.day).limit(1)
+      if (later?.length) continue
+      const name = (pets || []).find((p) => p.id === l.pet_id)?.name || 'น้อง'
+      out.push({ user: l.user_id, key: `pet:${l.id}:${days}`, title: `🐾 ${name}: ${l.title || PK[l.kind] || 'นัด'} ${days === 0 ? 'วันนี้' : 'อีก 3 วัน'}`, body: l.next_due, url: `/pet?id=${l.pet_id}` })
     }
     const { data: plans } = await sb.from('life_plans').select('id, user_id, title, place').eq('start_date', tomorrow).in('user_id', users)
     for (const p of plans || []) out.push({ user: p.user_id, key: `p:${p.id}:${tomorrow}`, title: `🧳 พรุ่งนี้: ${p.title}`, body: p.place ? `ที่ ${p.place} — เช็กเอกสาร/เช็กลิสต์ก่อนออกเดินทาง` : 'เช็กเอกสาร/เช็กลิสต์ก่อนออกเดินทาง', url: `/plan?id=${p.id}` })

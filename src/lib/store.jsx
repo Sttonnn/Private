@@ -6,7 +6,7 @@ import { addDays, todayISO } from './format'
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
 
-const EMPTY = { profile: null, goals: [], reminders: [], logs: [], plans: [], files: [], notes: [], checkins: [], annivs: [], quotas: [], pushSubs: [], tasks: [], journal: [], money: { accounts: [], balances: [], snaps: [] } }
+const EMPTY = { profile: null, goals: [], reminders: [], logs: [], plans: [], files: [], notes: [], checkins: [], annivs: [], quotas: [], pushSubs: [], tasks: [], journal: [], pets: [], petLogs: [], money: { accounts: [], balances: [], snaps: [] } }
 const BUCKET = 'life-docs'
 
 export function AppProvider({ children }) {
@@ -46,6 +46,8 @@ export function AppProvider({ children }) {
       supabase.from('life_push_subs').select('id, endpoint, user_agent, created_at'),
       q('life_tasks').gte('day', addDays(todayISO(), -30)).order('created_at'),
       q('life_journal').gte('day', addDays(todayISO(), -400)).order('day'),
+      q('life_pets').order('created_at'),
+      q('life_pet_logs').order('day', { ascending: false }).range(0, 4999),
     ])
     // ข้อมูลจากแอป "เงินของฉัน" (ฐานข้อมูลเดียวกัน) สำหรับเป้าหมายที่ผูกยอดเงินออม/กองทุนฯ — โหลดไม่ได้ก็ไม่เป็นไร
     const y0 = `${Number(todayISO().slice(0, 4)) - 1}-01`
@@ -61,7 +63,7 @@ export function AppProvider({ children }) {
     const failed = res.find((r) => r.error)
     if (missing) setData({ ...EMPTY, profile: res[0].data })
     else if (failed) setError(failed.error.message)
-    else setData({ profile: res[0].data, goals: res[1].data, reminders: res[2].data, logs: res[3].data, plans: res[4].data, files: res[5].data, notes: res[6].data, checkins: res[7].data, annivs: res[8].data, quotas: res[9].data, pushSubs: res[10].data, tasks: res[11].data, journal: res[12].data, money })
+    else setData({ profile: res[0].data, goals: res[1].data, reminders: res[2].data, logs: res[3].data, plans: res[4].data, files: res[5].data, notes: res[6].data, checkins: res[7].data, annivs: res[8].data, quotas: res[9].data, pushSubs: res[10].data, tasks: res[11].data, journal: res[12].data, pets: res[13].data, petLogs: res[14].data, money })
     setLoading(false)
   }, [userId])
 
@@ -140,6 +142,18 @@ export function AppProvider({ children }) {
     moveTasks: (ids, day) => run(supabase.from('life_tasks').update({ day }).in('id', ids)),
     // สรุปวัน (1 แถวต่อวัน เขียนทับ)
     saveJournal: (day, patch) => run(supabase.from('life_journal').upsert({ user_id: userId, day, ...patch }, { onConflict: 'user_id,day' })),
+    // สัตว์เลี้ยง
+    addPet: async (row) => {
+      const { data: got, error } = await supabase.from('life_pets').insert(row).select('id').single()
+      if (error) return { error: error.message }
+      await refresh()
+      return { id: got.id }
+    },
+    updatePet: (id, patch) => run(supabase.from('life_pets').update(patch).eq('id', id)),
+    deletePet: (id) => run(supabase.from('life_pets').delete().eq('id', id)),
+    addPetLog: (row) => run(supabase.from('life_pet_logs').insert(row)),
+    updatePetLog: (id, patch) => run(supabase.from('life_pet_logs').update(patch).eq('id', id)),
+    deletePetLog: (id) => run(supabase.from('life_pet_logs').delete().eq('id', id)),
     updateProfile: (patch) => run(supabase.from('profiles').update(patch).eq('id', userId)),
     signOut: () => supabase.auth.signOut(),
     clearRecovery: () => setRecovery(false),

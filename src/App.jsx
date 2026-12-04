@@ -18,9 +18,11 @@ import Year from './pages/Year'
 import Dates from './pages/Dates'
 import Tasks from './pages/Tasks'
 import Journal from './pages/Journal'
+import Pets from './pages/Pets'
+import Pet from './pages/Pet'
 
 const ROUTES = {
-  '/': Today, '/goals': Goals, '/reminders': Reminders, '/plans': Plans, '/year': Year, '/dates': Dates, '/tasks': Tasks, '/journal': Journal, '/plan': Plan, '/new': New, '/more': More, '/settings': Settings,
+  '/': Today, '/goals': Goals, '/reminders': Reminders, '/plans': Plans, '/year': Year, '/dates': Dates, '/tasks': Tasks, '/journal': Journal, '/pets': Pets, '/pet': Pet, '/plan': Plan, '/new': New, '/more': More, '/settings': Settings,
 }
 
 function Shell() {
@@ -33,7 +35,7 @@ function Shell() {
   if (session === null) return <Login />
   if (!ready) return <Setup />
   const Page = ROUTES[path] ?? Today
-  const wide = ['/', '/goals', '/reminders', '/plans', '/plan', '/year', '/dates', '/tasks', '/journal'].includes(path)
+  const wide = ['/', '/goals', '/reminders', '/plans', '/plan', '/year', '/dates', '/tasks', '/journal', '/pets', '/pet'].includes(path)
   return (
     <div className="shell">
       <Sidebar />

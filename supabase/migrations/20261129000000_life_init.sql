@@ -153,10 +153,36 @@ create table if not exists public.life_journal (
   unique (user_id, day)
 );
 
+-- 5.6 สัตว์เลี้ยง (ผู้ใช้ขอ ธ.ค. 2569): ข้อมูลน้อง + บันทึกวัคซีน/หาหมอ/ยา/อาบน้ำ/น้ำหนัก พร้อมวันนัดครั้งถัดไป
+create table if not exists public.life_pets (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade default auth.uid(),
+  name        text not null check (char_length(name) between 1 and 60),
+  kind        text not null default 'dog' check (kind in ('dog', 'cat', 'rabbit', 'bird', 'fish', 'hamster', 'other')),
+  breed       text not null default '' check (char_length(breed) <= 60),
+  sex         text check (sex in ('m', 'f')),
+  birth_date  date,
+  note        text not null default '' check (char_length(note) <= 1000),
+  created_at  timestamptz not null default now()
+);
+create table if not exists public.life_pet_logs (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade default auth.uid(),
+  pet_id      uuid not null references public.life_pets (id) on delete cascade,
+  kind        text not null default 'vet' check (kind in ('vaccine', 'vet', 'med', 'groom', 'weight', 'food', 'other')),
+  title       text not null default '' check (char_length(title) <= 120),
+  day         date not null default current_date,
+  next_due    date,                            -- นัดครั้งถัดไป (วัคซีนปีหน้า, ถ่ายพยาธิอีก 3 เดือน ฯลฯ)
+  value       numeric(8,2),                    -- น้ำหนัก (กก.) เมื่อ kind = weight
+  cost        numeric(12,2),
+  note        text not null default '' check (char_length(note) <= 1000),
+  created_at  timestamptz not null default now()
+);
+
 do $$
 declare t text;
 begin
-  foreach t in array array['life_goals', 'life_reminders', 'life_reminder_logs', 'life_plans', 'life_plan_files', 'life_day_notes', 'life_goal_checkins', 'life_anniversaries', 'life_leave_quota', 'life_push_subs', 'life_tasks', 'life_journal'] loop
+  foreach t in array array['life_goals', 'life_reminders', 'life_reminder_logs', 'life_plans', 'life_plan_files', 'life_day_notes', 'life_goal_checkins', 'life_anniversaries', 'life_leave_quota', 'life_push_subs', 'life_tasks', 'life_journal', 'life_pets', 'life_pet_logs'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "%1$s: owner" on public.%1$I', t);
     execute format('create policy "%1$s: owner" on public.%1$I for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id)', t);
@@ -165,6 +191,7 @@ end $$;
 create index if not exists life_goals_user_year_idx on public.life_goals (user_id, year);
 create index if not exists life_logs_user_day_idx on public.life_reminder_logs (user_id, day);
 create index if not exists life_plan_files_plan_idx on public.life_plan_files (plan_id);
+create index if not exists life_pet_logs_pet_idx on public.life_pet_logs (pet_id, day);
 create index if not exists life_tasks_user_day_idx on public.life_tasks (user_id, day);
 create index if not exists life_day_notes_user_day_idx on public.life_day_notes (user_id, day);
 

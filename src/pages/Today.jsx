@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../lib/store'
 import { addDays, shortDate, todayISO } from '../lib/format'
-import { AREAS, DAY_NAMES, annivKind, goalCurrent, goalProgress, isDone, leaveUsed, nextOccur, planStatus, remindersOn, streakOf } from '../lib/life'
+import { AREAS, DAY_NAMES, annivKind, petDues, petKind, petLogKind, goalCurrent, goalProgress, isDone, leaveUsed, nextOccur, planStatus, remindersOn, streakOf } from '../lib/life'
 import { CatIcon, Icon } from '../components/ui'
 import Island from '../components/Island'
 import { Link } from '../lib/router'
@@ -15,7 +15,7 @@ const daysTo = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T
 // การ์ดพองนุ่มมีแสงเงาด้านใน, บัตรนับถอยหลังม่วงไล่สีพร้อมอีโมจิใหญ่โผล่นอกการ์ด, กล่องคู่ 🔥 ต่อเนื่อง / 🎯 เป้าหมาย, ปุ่มติ๊กนูน
 // เนื้อหาเดิม: 3 เรื่องสำคัญ, ประจำวัน, สรุปวัน, โฟกัสสัปดาห์, วันสำคัญ/วันลา (ไม่มีเช็กอินอารมณ์ ผู้ใช้ตัดออก) · หัวข้อทุกอันกดเข้าหน้าของมันได้
 export default function Today() {
-  const { profile, session, goals, reminders, logs, plans, annivs, notes, quotas, tasks, journal, money, toggleDone, addTask, updateTask, deleteTask, moveTasks, saveJournal } = useApp()
+  const { profile, session, goals, reminders, logs, plans, annivs, notes, quotas, tasks, journal, money, pets, petLogs, toggleDone, addTask, updateTask, deleteTask, moveTasks, saveJournal } = useApp()
   const today = todayISO()
   const year = Number(today.slice(0, 4))
   const hour = new Date().getHours()
@@ -59,6 +59,9 @@ export default function Today() {
     const gs = yearGoals.filter((g) => g.area === ar.key)
     return { area: ar.key, label: ar.label.split('/')[0], n: gs.length, pct: gs.length ? gs.reduce((n, g) => n + goalProgress({ ...g, current: goalCurrent(g, money) }), 0) / gs.length : 0 }
   }).filter((b) => b.n > 0).sort((a, b) => b.n - a.n).slice(0, 3)
+
+  // นัดสัตว์เลี้ยงภายใน 14 วัน (รวมที่เลยกำหนด)
+  const petSoon = petDues(petLogs, today).filter((x) => x.days <= 14).slice(0, 3)
 
   const total = todays.length + dayTasks.length
   const totalDone = doneN + dayTasks.filter((t) => t.done).length
@@ -175,6 +178,24 @@ export default function Today() {
             <button className="b-invite" onClick={() => setJOpen(true)}>คืนนี้เขียน 1 บรรทัด + ขอบคุณ 1 เรื่อง <span aria-hidden="true">✎</span></button>
           )}
         </section>
+
+        {petSoon.length > 0 && (
+          <section className="clay cl-card">
+            {head('/pets', '🐾 นัดสัตว์เลี้ยง', null)}
+            <div className="list">
+              {petSoon.map(({ log, days }) => {
+                const pet = pets.find((x) => x.id === log.pet_id)
+                return (
+                  <Link key={log.id} to={`/pet?id=${log.pet_id}`} className="item item-link">
+                    <span className="pet-ico" aria-hidden="true">{petKind(pet?.kind).emoji}</span>
+                    <span className="grow ellipsis">{pet?.name} · {petLogKind(log.kind).emoji} {log.title || petLogKind(log.kind).label}</span>
+                    <span className={`tag ${days <= 3 ? 'warn' : ''}`}>{days < 0 ? `เลย ${-days} วัน` : days === 0 ? 'วันนี้' : `อีก ${days} วัน`}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        )}
 
         <section className="clay cl-card">
           {head('/tasks#week', '🗓 โฟกัสสัปดาห์นี้', <span className="sub">{focus.filter((t) => t.done).length}/{focus.length} · {shortDate(weekStart)}–{shortDate(addDays(weekStart, 6))}</span>)}
