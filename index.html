@@ -9,7 +9,7 @@
     <script>
       // ตั้งธีมก่อนหน้าเว็บวาด กันจอกระพริบ — แอปนี้ใช้ธีม "Clay" ดินน้ำมัน 3D (สว่าง, ค่าเริ่มต้น) / "Night Glass" (มืด) แยกจากแอปเงิน
       var dark = false
-      try { dark = localStorage.getItem('life-theme') === 'dark' } catch (e) {}
+      try { dark = localStorage.getItem('life-theme') === 'dark'; if (localStorage.getItem('life-side') === 'mini') document.documentElement.dataset.side = 'mini' } catch (e) {}
       if (dark) document.querySelector('meta[name=theme-color]').content = '#0b1026'
       else document.documentElement.dataset.theme = 'clay'
     </script>

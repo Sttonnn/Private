@@ -1377,3 +1377,22 @@ form.ab-journal { cursor: default; display: block; }
 .isl-pin.bl { left: 6%; bottom: 0; } .isl-pin.br { right: 0; bottom: 4%; }
 :root:not([data-theme="clay"]) .isl-pin { background: rgba(30, 27, 60, 0.85); color: #f4f4f5; border: 1px solid rgba(255, 255, 255, 0.1); }
 .cl-top { display: block !important; padding-top: 4px; }
+
+/* ----- แถบข้างยุบได้ (data-side="mini" ที่ <html>, ผู้ใช้ขอ ธ.ค. 2569) ----- */
+.side-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.side-toggle { flex: none; width: 36px; height: 36px; }
+@media (min-width: 1024px) {
+  .shell { transition: grid-template-columns 0.2s ease; }
+  :root[data-side="mini"] .shell { grid-template-columns: 84px minmax(0, 1fr); }
+  :root[data-side="mini"] .side { padding-left: 12px; padding-right: 12px; align-items: center; overflow-x: hidden; }
+  :root[data-side="mini"] .side-top { flex-direction: column; gap: 12px; }
+  :root[data-side="mini"] .brand > span:last-child, :root[data-side="mini"] .side-title, :root[data-side="mini"] .side-nav a span,
+  :root[data-side="mini"] .side-add span, :root[data-side="mini"] .side-user .grow { display: none; }
+  :root[data-side="mini"] .side .brand { padding: 0; }
+  :root[data-side="mini"] .side-add { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 16px; }
+  :root[data-side="mini"] .side-nav { width: 100%; }
+  :root[data-side="mini"] .side-nav a { justify-content: center; padding: 12px 0; }
+  :root[data-side="mini"] .side-group { padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line); }
+  :root[data-side="mini"] .side-group:first-child { border-top: 0; }
+  :root[data-side="mini"] .side-user { flex-direction: column; padding-left: 0; padding-right: 0; }
+}

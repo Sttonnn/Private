@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, usePath, navigate } from '../lib/router'
 import { useApp } from '../lib/store'
 import { monthLong, todayISO, ymOf } from '../lib/format'
@@ -81,14 +82,30 @@ export function Brand() {
   )
 }
 
+// แถบข้างยุบได้ (ผู้ใช้ขอ ธ.ค. 2569): โหมดย่อเหลือแต่ไอคอน จำค่าไว้ใน localStorage 'life-side'
+// ตั้ง data-side="mini" ที่ <html> ให้ CSS ปรับความกว้างคอลัมน์ของ .shell
+const readMini = () => { try { return localStorage.getItem('life-side') === 'mini' } catch { return false } }
+function applyMini(mini) {
+  if (mini) document.documentElement.dataset.side = 'mini'
+  else delete document.documentElement.dataset.side
+}
+
 export function Sidebar() {
   const path = usePath()
   const { profile, session, signOut } = useApp()
   const name = profile?.display_name || session?.user?.email?.split('@')[0] || ''
+  const [mini, setMini] = useState(readMini)
+  useEffect(() => { applyMini(mini) }, [mini])
+  const toggle = () => { const v = !mini; setMini(v); try { localStorage.setItem('life-side', v ? 'mini' : 'full') } catch { /* ข้าม */ } }
   return (
     <aside className="side" aria-label="เมนูหลัก">
-      <Brand />
-      <Link to="/new" className="btn primary block side-add"><Icon.plus /> เพิ่มใหม่</Link>
+      <div className="side-top">
+        <Brand />
+        <button className="icon-btn side-toggle" onClick={toggle} aria-label={mini ? 'ขยายแถบเมนู' : 'ยุบแถบเมนู'} title={mini ? 'ขยายแถบเมนู' : 'ยุบแถบเมนู'} aria-expanded={!mini}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 4.5v15" />{mini ? <path d="m13 10 2 2-2 2" /> : <path d="m16 10-2 2 2 2" />}</svg>
+        </button>
+      </div>
+      <Link to="/new" className="btn primary block side-add" title="เพิ่มใหม่"><Icon.plus /> <span>เพิ่มใหม่</span></Link>
       <nav className="side-nav">
         {NAV_GROUPS.map((g) => (
           <div key={g.title} className="side-group">
@@ -96,7 +113,7 @@ export function Sidebar() {
             {g.items.map((it) => {
               const I = Icon[it.icon]
               return (
-                <Link key={it.to} to={it.to} className={isOn(path, it.to) ? 'on' : ''} aria-current={isOn(path, it.to) ? 'page' : undefined}>
+                <Link key={it.to} to={it.to} className={isOn(path, it.to) ? 'on' : ''} aria-current={isOn(path, it.to) ? 'page' : undefined} title={it.label}>
                   <I /><span>{it.label}</span>
                 </Link>
               )
@@ -105,7 +122,7 @@ export function Sidebar() {
         ))}
         <div className="side-group">
           <div className="side-title">แอปอื่น</div>
-          <a href={MONEY_APP_URL}><Icon.money /><span>เงินของฉัน</span></a>
+          <a href={MONEY_APP_URL} title="เงินของฉัน"><Icon.money /><span>เงินของฉัน</span></a>
         </div>
       </nav>
       <div className="side-user">
