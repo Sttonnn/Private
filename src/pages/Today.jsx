@@ -9,8 +9,8 @@ import { Link } from '../lib/router'
 const mondayOf = (iso) => addDays(iso, -((new Date(iso + 'T00:00:00').getDay() + 6) % 7))
 const daysTo = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000)
 
-// หน้าแรก "วันนี้" — หน้าตาแบบ B "หัวโค้ง + แผ่นเดียว" (ผู้ใช้บอกแบบกล่องสีดู "เป็นกล่อง ๆ" แล้วเลือกจาก 5 แบบ ธ.ค. 2569):
-// หัวสีม่วงอ่อนโค้ง (ทักทาย + นับถอยหลังตัวใหญ่) → แผ่นขาวแผ่นเดียวซ้อนขึ้นมา: แถวตัวเลขสรุป แล้วแต่ละหัวข้อคั่นด้วยเส้นบาง ไม่มีกล่องย่อย
+// หน้าแรก "วันนี้" — แบบ A "ดินน้ำมัน 3D (Clay)" (ผู้ใช้ไม่ถูกใจแบบแผ่นเดียว/กล่องสี แล้วขอ "แบบ 3D สวย ๆ" เลือกจาก 5 แบบ ธ.ค. 2569):
+// การ์ดพองนุ่มมีแสงเงาด้านใน, บัตรนับถอยหลังม่วงไล่สีพร้อมอีโมจิใหญ่โผล่นอกการ์ด, กล่องคู่ 🔥 ต่อเนื่อง / 🎯 เป้าหมาย, ปุ่มติ๊กนูน
 // เนื้อหาเดิม: 3 เรื่องสำคัญ, ประจำวัน, สรุปวัน, โฟกัสสัปดาห์, วันสำคัญ/วันลา (ไม่มีเช็กอินอารมณ์ ผู้ใช้ตัดออก) · หัวข้อทุกอันกดเข้าหน้าของมันได้
 export default function Today() {
   const { profile, session, goals, reminders, logs, plans, annivs, notes, quotas, tasks, journal, money, toggleDone, addTask, updateTask, deleteTask, moveTasks, saveJournal } = useApp()
@@ -88,103 +88,100 @@ export default function Today() {
       : { to: '/plans', k: 'นับถอยหลัง ✈️', title: 'ยังไม่มีทริป · เพิ่มแผนแรก ›', n: null, sub: '' }
 
   return (
-    <div className="b-home">
-      <header className="b-top">
-        <div className="b-greet">
-          <span>{DAY_NAMES[new Date().getDay()]} {shortDate(today)}<span className="mobile-only"> · {greet}</span></span>
-          <span className="b-left">เหลืออีก {leftInYear} วันจะหมดปี {year + 543}</span>
-          <Link to="/settings" className="icon-btn mobile-only b-gear" aria-label="ตั้งค่า"><Icon.gear /></Link>
+    <div className="cl-home">
+      <div className="cl-head">
+        <div>
+          <div className="sub">{DAY_NAMES[new Date().getDay()]} {shortDate(today)} · <span className="mobile-only">{greet} · </span>เหลืออีก {leftInYear} วันจะหมดปี {year + 543}</div>
+          <h1 className="mobile-only">สวัสดี{name ? ` ${name}` : ''} 👋</h1>
         </div>
-        <h1 className="mobile-only">สวัสดี{name ? ` ${name}` : ''} 👋</h1>
-        <Link to={cd.to} className="b-cd">
-          <span><span className="b-k">{cd.k}</span><b className="b-title">{cd.title}</b>{cd.sub && <span className="b-k">{cd.sub}</span>}</span>
-          {cd.n != null && <span className="b-n">{cd.n}<small> วัน</small></span>}
+        <Link to="/settings" className="icon-btn mobile-only" aria-label="ตั้งค่า"><Icon.gear /></Link>
+      </div>
+
+      <div className="cl-top">
+        {/* บัตรนับถอยหลัง: ม่วงไล่สี นูน อีโมจิโผล่ออกนอกการ์ด */}
+        <Link to={cd.to} className="clay cl-hero">
+          <span className="cl-em" aria-hidden="true">{nextHoliday && !nextPlan ? '🌴' : '✈️'}</span>
+          <span className="cl-k">{cd.k.replace(/ [✈️🌴]+$/u, '')}{cd.title && cd.n != null ? ` · ${cd.title}` : ''}</span>
+          {cd.n != null ? <b className="cl-n">{cd.n}<small> วัน</small></b> : <b className="cl-title">{cd.title}</b>}
+          {cd.sub && <span className="cl-k">{cd.sub}</span>}
         </Link>
-      </header>
-
-      <div className="b-sheet">
-        <div className="b-stats">
-          <Link to="/reminders"><b>{totalDone}<small>/{total}</small></b><span>วันนี้</span></Link>
-          <Link to="/reminders"><b>🔥{bestNow}</b><span>วันติด · สูงสุด {bestEver}</span></Link>
-          <Link to="/goals"><b>{yearPct}%</b><span>เป้าหมายปี</span></Link>
+        <div className="cl-pair">
+          <Link to="/reminders" className="clay cl-tile"><span className="cl-em sm" aria-hidden="true">🔥</span><span className="cl-k">ทำติดกัน</span><b>{bestNow}<small> วัน</small></b><span className="cl-k">สูงสุด {bestEver}</span></Link>
+          <Link to="/goals" className="clay cl-tile"><span className="cl-em sm" aria-hidden="true">🎯</span><span className="cl-k">เป้าหมายปี</span><b>{yearPct}%</b><span className="cl-k">{yearGoals.filter((g) => g.done).length}/{yearGoals.length} สำเร็จ</span></Link>
+          <Link to="/reminders" className="clay cl-tile"><span className="cl-em sm" aria-hidden="true">✅</span><span className="cl-k">วันนี้ทำแล้ว</span><b>{totalDone}<small>/{total}</small></b><span className="bt-bar"><i style={{ width: `${total ? (totalDone / total) * 100 : 0}%` }} /></span></Link>
+          <Link to={showAnniv ? '/dates' : '/year'} className="clay cl-tile">
+            <span className="cl-em sm" aria-hidden="true">{showAnniv ? annivKind(nextAnniv.a.kind).emoji : '🌴'}</span>
+            {showAnniv
+              ? <><span className="cl-k">วันสำคัญถัดไป</span><b className="cl-mid">{nextAnniv.a.title}</b><span className="cl-k">{nextAnniv.n.days === 0 ? 'วันนี้!' : `อีก ${nextAnniv.n.days} วัน`}</span></>
+              : <><span className="cl-k">วันลาพักร้อน</span><b>{vacQuota ? vacLeft : '–'}<small>{vacQuota ? ' วัน' : ''}</small></b><span className="cl-k">{vacQuota ? `เหลือจาก ${vacQuota}` : 'ตั้งสิทธิ์ในแพลนทั้งปี'}</span></>}
+          </Link>
         </div>
+      </div>
 
-        <div className="b-cols">
-          <div>
-            <section className="sh">
-              {head('/tasks', '⭐ 3 เรื่องสำคัญวันนี้', <span className="sub">{dayTasks.filter((t) => t.done).length}/{Math.max(dayTasks.length, 3)}</span>)}
-              {carried.length > 0 && (
-                <button className="carry" onClick={() => moveTasks(carried.map((t) => t.id), today)}>
-                  ↪ ค้างจากวันก่อน {carried.length} เรื่อง: {carried.slice(0, 2).map((t) => t.text).join(', ')}{carried.length > 2 ? '…' : ''} · <b>ยกมาวันนี้</b>
-                </button>
-              )}
-              <div className="list">{dayTasks.map(row)}</div>
-              {dayTasks.length < 3 && (
-                <form className="b-add" onSubmit={addDay}>
-                  <input className="input" maxLength={120} placeholder={dayTasks.length === 0 ? '+ วันนี้อยากทำอะไรให้เสร็จ?' : '+ เรื่องต่อไป…'} value={newTask} onChange={(e) => setNewTask(e.target.value)} />
-                  {newTask.trim() && <button className="btn primary sm">เพิ่ม</button>}
-                </form>
-              )}
-            </section>
+      <div className="cl-a">
+        <section className="clay cl-card">
+          {head('/tasks', '⭐ 3 เรื่องสำคัญวันนี้', <span className="sub">{dayTasks.filter((t) => t.done).length}/{Math.max(dayTasks.length, 3)}</span>)}
+          {carried.length > 0 && (
+            <button className="carry" onClick={() => moveTasks(carried.map((t) => t.id), today)}>
+              ↪ ค้างจากวันก่อน {carried.length} เรื่อง: {carried.slice(0, 2).map((t) => t.text).join(', ')}{carried.length > 2 ? '…' : ''} · <b>ยกมาวันนี้</b>
+            </button>
+          )}
+          <div className="list">{dayTasks.map(row)}</div>
+          {dayTasks.length < 3 && (
+            <form className="b-add" onSubmit={addDay}>
+              <input className="input" maxLength={120} placeholder={dayTasks.length === 0 ? '+ วันนี้อยากทำอะไรให้เสร็จ?' : '+ เรื่องต่อไป…'} value={newTask} onChange={(e) => setNewTask(e.target.value)} />
+              {newTask.trim() && <button className="btn primary sm">เพิ่ม</button>}
+            </form>
+          )}
+        </section>
 
-            <section className="sh">
-              {head('/reminders', '⏰ ประจำวัน', <span className="sub">{doneN}/{todays.length}</span>)}
-              {todays.length === 0 && <div className="sub">ยังไม่มีแจ้งเตือนของวันนี้ <Link to="/reminders" className="link">+ เพิ่ม</Link></div>}
-              <div className="list">
-                {todays.map((r) => {
-                  const done = isDone(logs, r.id, today)
-                  const k = streakOf(r, logs, today).cur
-                  return (
-                    <label className={`item todo ${done ? 'done' : ''}`} key={r.id}>
-                      <input type="checkbox" checked={done} onChange={() => toggleDone(r, today, !done)} aria-label={`ทำแล้ว ${r.title}`} />
-                      <CatIcon value={r.icon} name={r.title} size="sm" />
-                      <span className="grow"><span className="todo-t">{r.title}</span>{k > 1 && <span className="streak"> 🔥{k}</span>}</span>
-                      <span className={`todo-time num ${!done && r.time < now ? 'late' : ''}`}>{r.time}</span>
-                    </label>
-                  )
-                })}
-              </div>
-            </section>
-
-            {/* สรุปวัน: ก่อน 6 โมงเย็นเป็นแถวชวน, หลังจากนั้นเปิดช่องเขียน, บันทึกแล้วแสดงข้อความ */}
-            <section className="sh">
-              {head('/journal', '🌙 สรุปวันนี้', jr && !jOpen ? <button className="chip" onClick={() => setJOpen(true)}>แก้</button> : null)}
-              {jr && !jOpen ? (
-                <div className="b-jr"><div>{jr.summary || '—'}</div>{jr.gratitude && <div className="sub">🙏 {jr.gratitude}</div>}</div>
-              ) : jOpen || hour >= 18 ? (
-                <form onSubmit={async (e) => { e.preventDefault(); if (!(await saveJournal(today, { summary: jf.summary.trim(), gratitude: jf.gratitude.trim() }))) setJOpen(false) }}>
-                  <input className="input" maxLength={300} placeholder="วันนี้เป็นยังไงบ้าง 1 บรรทัด" value={jf.summary} onChange={(e) => setJf({ ...jf, summary: e.target.value })} />
-                  <input className="input" maxLength={200} placeholder="ขอบคุณ 1 เรื่องวันนี้" value={jf.gratitude} onChange={(e) => setJf({ ...jf, gratitude: e.target.value })} style={{ marginTop: 8 }} />
-                  <button className="btn primary block" style={{ marginTop: 10 }} disabled={!jf.summary.trim() && !jf.gratitude.trim()}>บันทึก</button>
-                </form>
-              ) : (
-                <button className="b-invite" onClick={() => setJOpen(true)}>คืนนี้เขียน 1 บรรทัด + ขอบคุณ 1 เรื่อง <span aria-hidden="true">✎</span></button>
-              )}
-            </section>
+        <section className="clay cl-card">
+          {head('/reminders', '⏰ ประจำวัน', bestNow > 0 ? <span className="pill-fire">🔥 {bestNow} วันติด</span> : <span className="sub">{doneN}/{todays.length}</span>)}
+          {todays.length === 0 && <div className="sub">ยังไม่มีแจ้งเตือนของวันนี้ <Link to="/reminders" className="link">+ เพิ่ม</Link></div>}
+          <div className="list">
+            {todays.map((r) => {
+              const done = isDone(logs, r.id, today)
+              const k = streakOf(r, logs, today).cur
+              return (
+                <label className={`item todo ${done ? 'done' : ''}`} key={r.id}>
+                  <input type="checkbox" checked={done} onChange={() => toggleDone(r, today, !done)} aria-label={`ทำแล้ว ${r.title}`} />
+                  <CatIcon value={r.icon} name={r.title} size="sm" />
+                  <span className="grow"><span className="todo-t">{r.title}</span>{k > 1 && <span className="streak"> 🔥{k}</span>}</span>
+                  <span className={`todo-time num ${!done && r.time < now ? 'late' : ''}`}>{r.time}</span>
+                </label>
+              )
+            })}
           </div>
+        </section>
+      </div>
 
-          <div>
-            <section className="sh">
-              {head('/tasks#week', '🗓 โฟกัสสัปดาห์นี้', <span className="sub">{focus.filter((t) => t.done).length}/{focus.length} · {shortDate(weekStart)}–{shortDate(addDays(weekStart, 6))}</span>)}
-              <div className="list">{focus.map(row)}</div>
-              {focus.length < 5 && (
-                <form className="b-add" onSubmit={addFocus}>
-                  <input className="input" maxLength={120} placeholder="+ เช่น วิ่งรวม 15 กม., ออมเพิ่ม 10,000" value={newFocus} onChange={(e) => setNewFocus(e.target.value)} />
-                  {newFocus.trim() && <button className="btn primary sm">เพิ่ม</button>}
-                </form>
-              )}
-            </section>
+      <div className="cl-b">
+        {/* สรุปวัน: ก่อน 6 โมงเย็นเป็นปุ่มชวน, หลังจากนั้นเปิดช่องเขียน, บันทึกแล้วแสดงข้อความ */}
+        <section className="clay cl-card cl-night">
+          {head('/journal', '🌙 สรุปวันนี้', jr && !jOpen ? <button className="chip" onClick={() => setJOpen(true)}>แก้</button> : null)}
+          {jr && !jOpen ? (
+            <div className="b-jr"><div>{jr.summary || '—'}</div>{jr.gratitude && <div className="sub">🙏 {jr.gratitude}</div>}</div>
+          ) : jOpen || hour >= 18 ? (
+            <form onSubmit={async (e) => { e.preventDefault(); if (!(await saveJournal(today, { summary: jf.summary.trim(), gratitude: jf.gratitude.trim() }))) setJOpen(false) }}>
+              <input className="input" maxLength={300} placeholder="วันนี้เป็นยังไงบ้าง 1 บรรทัด" value={jf.summary} onChange={(e) => setJf({ ...jf, summary: e.target.value })} />
+              <input className="input" maxLength={200} placeholder="ขอบคุณ 1 เรื่องวันนี้" value={jf.gratitude} onChange={(e) => setJf({ ...jf, gratitude: e.target.value })} style={{ marginTop: 8 }} />
+              <button className="btn primary block" style={{ marginTop: 10 }} disabled={!jf.summary.trim() && !jf.gratitude.trim()}>บันทึก</button>
+            </form>
+          ) : (
+            <button className="b-invite" onClick={() => setJOpen(true)}>คืนนี้เขียน 1 บรรทัด + ขอบคุณ 1 เรื่อง <span aria-hidden="true">✎</span></button>
+          )}
+        </section>
 
-            <section className="sh">
-              {head(showAnniv ? '/dates' : '/year', showAnniv ? '🎂 วันสำคัญถัดไป' : '🌴 วันลาพักร้อน', null)}
-              {showAnniv ? (
-                <Link to="/dates" className="b-line"><span className="grow">{annivKind(nextAnniv.a.kind).emoji} {nextAnniv.a.title}</span><span className="tag warn">{nextAnniv.n.days === 0 ? 'วันนี้!' : `อีก ${nextAnniv.n.days} วัน`}</span></Link>
-              ) : (
-                <Link to="/year" className="b-line"><span className="grow">{vacQuota ? `เหลือ ${vacLeft} จาก ${vacQuota} วัน` : 'ยังไม่ได้ตั้งสิทธิ์วันลา'}</span><span className="sub">แพลนทั้งปี ›</span></Link>
-              )}
-            </section>
-          </div>
-        </div>
+        <section className="clay cl-card">
+          {head('/tasks#week', '🗓 โฟกัสสัปดาห์นี้', <span className="sub">{focus.filter((t) => t.done).length}/{focus.length} · {shortDate(weekStart)}–{shortDate(addDays(weekStart, 6))}</span>)}
+          <div className="list">{focus.map(row)}</div>
+          {focus.length < 5 && (
+            <form className="b-add" onSubmit={addFocus}>
+              <input className="input" maxLength={120} placeholder="+ เช่น วิ่งรวม 15 กม., ออมเพิ่ม 10,000" value={newFocus} onChange={(e) => setNewFocus(e.target.value)} />
+              {newFocus.trim() && <button className="btn primary sm">เพิ่ม</button>}
+            </form>
+          )}
+        </section>
       </div>
     </div>
   )

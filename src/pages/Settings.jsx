@@ -33,9 +33,9 @@ export default function Settings() {
       <section className="card" style={{ marginBottom: 12 }}>
         <h2>ธีม</h2>
         <div className="theme-seg" role="radiogroup" aria-label="เลือกธีม">
-          <button type="button" role="radio" aria-checked={theme === 'pastel'} className={`theme-opt ${theme === 'pastel' ? 'on' : ''}`} onClick={() => pick('pastel')}>
-            <i style={{ background: 'conic-gradient(#c7d2fe 0 25%, #fde68a 0 50%, #bbf7d0 0 75%, #fbcfe8 0), #fff7ed' }} />
-            <b>Pastel</b><div className="sub">สว่าง · การ์ดสีพาสเทล</div>
+          <button type="button" role="radio" aria-checked={theme === 'clay'} className={`theme-opt ${theme === 'clay' ? 'on' : ''}`} onClick={() => pick('clay')}>
+            <i style={{ background: 'radial-gradient(circle at 35% 30%, #fff 0 8%, #a78bfa 30%, #7c3aed 80%), #f3ecff' }} />
+            <b>Clay 3D</b><div className="sub">สว่าง · การ์ดพองนุ่ม ม่วง</div>
           </button>
           <button type="button" role="radio" aria-checked={theme === 'dark'} className={`theme-opt ${theme === 'dark' ? 'on' : ''}`} onClick={() => pick('dark')}>
             <i style={{ background: 'radial-gradient(70% 90% at 100% 0%, #6366f1aa, transparent 60%), radial-gradient(70% 90% at 0% 100%, #ec489988, transparent 60%), #0b1026' }} />
