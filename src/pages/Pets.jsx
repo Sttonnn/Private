@@ -4,6 +4,7 @@ import { dayLabel, shortDate, todayISO } from '../lib/format'
 import { PET_KINDS, petAge, petDues, petKind, petLogKind } from '../lib/life'
 import { Empty, TopBar } from '../components/ui'
 import { Link, navigate } from '../lib/router'
+import PetPhoto from '../components/PetPhoto'
 
 const dueLabel = (d) => (d < 0 ? `เลยมา ${-d} วัน` : d === 0 ? 'วันนี้' : d === 1 ? 'พรุ่งนี้' : `อีก ${d} วัน`)
 
@@ -35,7 +36,7 @@ export default function Pets() {
                   const pet = pets.find((p) => p.id === log.pet_id)
                   return (
                     <Link key={log.id} to={`/pet?id=${log.pet_id}`} className="item item-link">
-                      <span className="pet-av sm" aria-hidden="true">{petKind(pet?.kind).emoji}</span>
+                      <PetPhoto pet={pet} size={40} />
                       <div className="grow"><div className="ellipsis">{petLogKind(log.kind).emoji} {log.title || petLogKind(log.kind).label} · {pet?.name}</div><div className="sub">{shortDate(log.next_due)}</div></div>
                       <span className={`tag ${days <= 3 ? 'warn' : ''}`}>{dueLabel(days)}</span>
                     </Link>
@@ -52,7 +53,7 @@ export default function Pets() {
               const w = logs.find((l) => l.kind === 'weight' && l.value != null)
               return (
                 <Link key={p.id} to={`/pet?id=${p.id}`} className="card pet-card">
-                  <span className="pet-av" aria-hidden="true">{petKind(p.kind).emoji}</span>
+                  <PetPhoto pet={p} size={64} />
                   <div className="grow">
                     <b className="pet-name">{p.name} {p.sex === 'm' ? '♂' : p.sex === 'f' ? '♀' : ''}</b>
                     <div className="sub">{[petKind(p.kind).label, p.breed, petAge(p.birth_date, today)].filter(Boolean).join(' · ')}</div>

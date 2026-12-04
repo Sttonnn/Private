@@ -4,6 +4,7 @@ import { addDays, shortDate, todayISO } from '../lib/format'
 import { AREAS, DAY_NAMES, annivKind, petDues, petKind, petLogKind, goalCurrent, goalProgress, isDone, leaveUsed, nextOccur, planStatus, remindersOn, streakOf } from '../lib/life'
 import { CatIcon, Icon } from '../components/ui'
 import Island from '../components/Island'
+import PetPhoto from '../components/PetPhoto'
 import { Link } from '../lib/router'
 
 // วันจันทร์ของสัปดาห์ (ใช้เป็น day ของ "โฟกัสสัปดาห์นี้")
@@ -60,8 +61,6 @@ export default function Today() {
     return { area: ar.key, label: ar.label.split('/')[0], n: gs.length, pct: gs.length ? gs.reduce((n, g) => n + goalProgress({ ...g, current: goalCurrent(g, money) }), 0) / gs.length : 0 }
   }).filter((b) => b.n > 0).sort((a, b) => b.n - a.n).slice(0, 3)
 
-  // นัดสัตว์เลี้ยงภายใน 14 วัน (รวมที่เลยกำหนด)
-  const petSoon = petDues(petLogs, today).filter((x) => x.days <= 14).slice(0, 3)
 
   const total = todays.length + dayTasks.length
   const totalDone = doneN + dayTasks.filter((t) => t.done).length
@@ -125,6 +124,33 @@ export default function Today() {
         />
       </div>
 
+      {/* แถบ "สัตว์เลี้ยงของฉัน": รูปจริงของน้อง + นับถอยหลังนัดถัดไป (ผู้ใช้ขอ ธ.ค. 2569) */}
+      <section className="cl-pets">
+        {head('/pets', '🐾 สัตว์เลี้ยงของฉัน', null)}
+        <div className="pet-strip">
+          {pets.map((pt) => {
+            const pl = petLogs.filter((l) => l.pet_id === pt.id)
+            const nx = petDues(pl, today)[0]
+            const wt = pl.find((l) => l.kind === 'weight' && l.value != null)
+            return (
+              <Link key={pt.id} to={`/pet?id=${pt.id}`} className="clay pet-chip">
+                <PetPhoto pet={pt} size={68} />
+                <span className="pet-chip-body">
+                  <b>{pt.name}</b>
+                  {nx ? (
+                    <>
+                      <span className={`pet-chip-n ${nx.days <= 3 ? 'warn' : ''}`}>{nx.days < 0 ? `เลย ${-nx.days}` : nx.days === 0 ? 'วันนี้!' : nx.days}<small>{nx.days > 0 ? ' วัน' : nx.days < 0 ? ' วัน' : ''}</small></span>
+                      <span className="sub ellipsis">{petLogKind(nx.log.kind).emoji} {nx.log.title || petLogKind(nx.log.kind).label}</span>
+                    </>
+                  ) : <span className="sub">{wt ? `⚖️ ${wt.value} กก.` : 'ยังไม่มีนัด'}</span>}
+                </span>
+              </Link>
+            )
+          })}
+          <Link to="/pets" className="clay pet-chip pet-add"><span className="pet-photo emoji" style={{ width: 68, height: 68, fontSize: 30 }} aria-hidden="true">＋</span><span className="pet-chip-body"><b>{pets.length ? 'เพิ่มน้อง' : 'เพิ่มสัตว์เลี้ยง'}</b><span className="sub">{pets.length ? 'ตัวใหม่' : 'วัคซีน · น้ำหนัก · นัดหมอ'}</span></span></Link>
+        </div>
+      </section>
+
       <div className="cl-a">
         <section className="clay cl-card">
           {head('/tasks', '⭐ 3 เรื่องสำคัญวันนี้', <span className="sub">{dayTasks.filter((t) => t.done).length}/{Math.max(dayTasks.length, 3)}</span>)}
@@ -178,24 +204,6 @@ export default function Today() {
             <button className="b-invite" onClick={() => setJOpen(true)}>คืนนี้เขียน 1 บรรทัด + ขอบคุณ 1 เรื่อง <span aria-hidden="true">✎</span></button>
           )}
         </section>
-
-        {petSoon.length > 0 && (
-          <section className="clay cl-card">
-            {head('/pets', '🐾 นัดสัตว์เลี้ยง', null)}
-            <div className="list">
-              {petSoon.map(({ log, days }) => {
-                const pet = pets.find((x) => x.id === log.pet_id)
-                return (
-                  <Link key={log.id} to={`/pet?id=${log.pet_id}`} className="item item-link">
-                    <span className="pet-ico" aria-hidden="true">{petKind(pet?.kind).emoji}</span>
-                    <span className="grow ellipsis">{pet?.name} · {petLogKind(log.kind).emoji} {log.title || petLogKind(log.kind).label}</span>
-                    <span className={`tag ${days <= 3 ? 'warn' : ''}`}>{days < 0 ? `เลย ${-days} วัน` : days === 0 ? 'วันนี้' : `อีก ${days} วัน`}</span>
-                  </Link>
-                )
-              })}
-            </div>
-          </section>
-        )}
 
         <section className="clay cl-card">
           {head('/tasks#week', '🗓 โฟกัสสัปดาห์นี้', <span className="sub">{focus.filter((t) => t.done).length}/{focus.length} · {shortDate(weekStart)}–{shortDate(addDays(weekStart, 6))}</span>)}

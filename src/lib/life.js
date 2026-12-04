@@ -201,7 +201,7 @@ export const PET_KINDS = [
 ]
 export const petKind = (k) => PET_KINDS.find((x) => x.key === k) ?? PET_KINDS[PET_KINDS.length - 1]
 export const PET_LOG_KINDS = [
-  { key: 'vaccine', label: 'วัคซีน', emoji: '💉', next: 12 }, { key: 'vet', label: 'หาหมอ', emoji: '🩺', next: 0 },
+  { key: 'vaccine', label: 'วัคซีน', emoji: '💉', next: 12 }, { key: 'vet', label: 'หาหมอ/รักษา', emoji: '🩺', next: 0 },
   { key: 'med', label: 'ยา/ถ่ายพยาธิ/หยดเห็บ', emoji: '💊', next: 3 }, { key: 'groom', label: 'อาบน้ำ/ตัดขน', emoji: '🛁', next: 1 },
   { key: 'weight', label: 'ชั่งน้ำหนัก', emoji: '⚖️', next: 0 }, { key: 'food', label: 'อาหาร/ของใช้', emoji: '🍖', next: 0 },
   { key: 'other', label: 'อื่น ๆ', emoji: '📝', next: 0 },

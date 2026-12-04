@@ -1413,3 +1413,25 @@ form.ab-journal { cursor: default; display: block; }
 /* ช่องวันที่ 2 ช่องคู่กันบนมือถือไม่ล้นจอ */
 .grid2 > * { min-width: 0; }
 input[type="date"].input { min-width: 0; width: 100%; }
+
+/* ----- รูปน้อง + แถบสัตว์เลี้ยงของฉัน (หน้าแรก) + ส่วนหัวหน้าน้อง ----- */
+.pet-photo { flex: none; border-radius: 28%; object-fit: cover; display: grid; place-items: center; background: var(--gold-soft); box-shadow: 0 6px 14px rgba(120, 90, 200, 0.22), inset 0 0 0 3px #fff; }
+.pet-photo.emoji { box-shadow: inset -4px -5px 10px rgba(120, 90, 200, 0.12), inset 4px 4px 10px rgba(255, 255, 255, 0.8), 0 6px 14px rgba(120, 90, 200, 0.16); }
+.cl-home { grid-template-areas: "head" "top" "pets" "a" "b"; }
+.cl-pets { grid-area: pets; min-width: 0; }
+.pet-strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px 4px 14px; margin: 0 -4px; }
+.pet-chip { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; min-width: 220px; max-width: 280px; }
+.pet-chip-body { display: grid; min-width: 0; gap: 1px; }
+.pet-chip-body b { font-size: 16px; }
+.pet-chip-n { font-family: var(--num); font-size: 26px; font-weight: 700; line-height: 1.1; color: #6d28d9; }
+.pet-chip-n.warn { color: #ea580c; }
+.pet-chip-n small { font-size: 13px; font-weight: 600; }
+.pet-add { min-width: 180px; opacity: 0.85; }
+.pet-hero { display: flex; gap: 20px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.pet-hero-ph { display: grid; justify-items: center; gap: 8px; }
+.pet-hero-info { flex: 1; min-width: 220px; display: grid; gap: 12px; }
+.pet-cd { display: flex; align-items: center; gap: 14px; }
+.pet-cd-n { font-family: var(--num); font-size: 52px; font-weight: 700; line-height: 1; color: #6d28d9; white-space: nowrap; }
+.pet-cd-n small { font-size: 15px; font-weight: 600; color: var(--muted); }
+.pet-qw { display: grid; gap: 6px; }
+@media (min-width: 900px) { .cl-home { grid-template-areas: "head head" "top top" "pets pets" "a b"; } }

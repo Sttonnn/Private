@@ -165,6 +165,8 @@ create table if not exists public.life_pets (
   note        text not null default '' check (char_length(note) <= 1000),
   created_at  timestamptz not null default now()
 );
+-- รูปน้อง (เก็บใน bucket life-docs: <user_id>/pets/<pet_id>-<เวลา>.jpg)
+alter table public.life_pets add column if not exists photo_path text;
 create table if not exists public.life_pet_logs (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null references auth.users (id) on delete cascade default auth.uid(),

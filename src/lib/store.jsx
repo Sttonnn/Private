@@ -9,6 +9,18 @@ export const useApp = () => useContext(Ctx)
 const EMPTY = { profile: null, goals: [], reminders: [], logs: [], plans: [], files: [], notes: [], checkins: [], annivs: [], quotas: [], pushSubs: [], tasks: [], journal: [], pets: [], petLogs: [], money: { accounts: [], balances: [], snaps: [] } }
 const BUCKET = 'life-docs'
 
+// ย่อรูปในเครื่องก่อนอัปโหลด (ประหยัดพื้นที่ + โหลดเร็ว) — ถ้าย่อไม่ได้ใช้ไฟล์เดิม
+async function shrinkImage(file, max) {
+  try {
+    const bmp = await createImageBitmap(file)
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height))
+    const c = document.createElement('canvas')
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k)
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
+    return await new Promise((ok) => c.toBlob((b) => ok(b || file), 'image/jpeg', 0.85))
+  } catch { return file }
+}
+
 export function AppProvider({ children }) {
   const [session, setSession] = useState(undefined) // undefined = กำลังโหลด, null = ยังไม่ล็อกอิน
   const [recovery, setRecovery] = useState(false)
@@ -151,6 +163,21 @@ export function AppProvider({ children }) {
     },
     updatePet: (id, patch) => run(supabase.from('life_pets').update(patch).eq('id', id)),
     deletePet: (id) => run(supabase.from('life_pets').delete().eq('id', id)),
+    // รูปน้อง: ย่อเหลือด้านยาวสุด 640px (JPEG) ก่อนอัปโหลด แล้วลบรูปเก่า
+    uploadPetPhoto: async (pet, file) => {
+      const blob = await shrinkImage(file, 640)
+      const path = `${userId}/pets/${pet.id}-${Date.now()}.jpg`
+      const up = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' })
+      if (up.error) return up.error.message
+      const e2 = await run(supabase.from('life_pets').update({ photo_path: path }).eq('id', pet.id))
+      if (!e2 && pet.photo_path) await supabase.storage.from(BUCKET).remove([pet.photo_path])
+      return e2
+    },
+    // ลิงก์รูปแบบหมดอายุ 1 ชม. (bucket ไม่สาธารณะ)
+    signedUrl: async (path) => {
+      const { data: got, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
+      return error ? null : got.signedUrl
+    },
     addPetLog: (row) => run(supabase.from('life_pet_logs').insert(row)),
     updatePetLog: (id, patch) => run(supabase.from('life_pet_logs').update(patch).eq('id', id)),
     deletePetLog: (id) => run(supabase.from('life_pet_logs').delete().eq('id', id)),

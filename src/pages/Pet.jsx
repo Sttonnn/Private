@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useApp } from '../lib/store'
 import { THB, commas, sanitizeDecimal, shortDate, todayISO } from '../lib/format'
 import { PET_LOG_KINDS, addMonthsISO, petAge, petDues, petKind, petLogKind } from '../lib/life'
 import { Empty, Icon, TopBar } from '../components/ui'
 import { navigate } from '../lib/router'
+import PetPhoto from '../components/PetPhoto'
 
 const dueLabel = (d) => (d < 0 ? `เลยมา ${-d} วัน` : d === 0 ? 'วันนี้' : d === 1 ? 'พรุ่งนี้' : `อีก ${d} วัน`)
 // ชื่อที่ใช้บ่อย กดเติมชื่อรายการได้เร็ว
@@ -11,13 +12,17 @@ const QUICK = { vaccine: ['วัคซีนรวม', 'พิษสุนั�
 
 // รายละเอียดสัตว์เลี้ยง (/pet?id=): ข้อมูล, นัดถัดไป, กราฟน้ำหนัก, บันทึกทั้งหมด, เพิ่มบันทึก (ตั้งนัดครั้งถัดไปได้)
 export default function Pet() {
-  const { pets, petLogs, updatePet, deletePet, addPetLog, deletePetLog } = useApp()
+  const { pets, petLogs, updatePet, deletePet, addPetLog, deletePetLog, uploadPetPhoto } = useApp()
   const id = new URLSearchParams(window.location.search).get('id')
   const p = pets.find((x) => x.id === id)
   const today = todayISO()
   const [f, setF] = useState({ kind: 'vaccine', title: '', day: today, next_due: addMonthsISO(today, 12), value: '', cost: '', note: '' })
   const [err, setErr] = useState('')
   const [note, setNote] = useState(null)
+  const [w, setW] = useState('') // น้ำหนักด่วน
+  const [tab, setTab] = useState('all') // แท็บประวัติ
+  const [busy, setBusy] = useState(false)
+  const fileRef = useRef(null)
   if (!p) return <><TopBar title="สัตว์เลี้ยง" back /><div className="card"><Empty icon="🐾" text="ไม่พบสัตว์เลี้ยงนี้" /></div></>
 
   const logs = petLogs.filter((l) => l.pet_id === p.id)
@@ -25,6 +30,24 @@ export default function Pet() {
   const weights = logs.filter((l) => l.kind === 'weight' && l.value != null).slice(0, 12).reverse()
   const wMax = Math.max(1, ...weights.map((w) => Number(w.value)))
   const spent = logs.filter((l) => l.day.startsWith(today.slice(0, 4))).reduce((n, l) => n + Number(l.cost || 0), 0)
+  const latestW = logs.find((l) => l.kind === 'weight' && l.value != null)
+  const prevW = logs.filter((l) => l.kind === 'weight' && l.value != null)[1]
+  const next = dues[0]
+  // ประวัติแยกแท็บ: การรักษา = วัคซีน/หาหมอ/ยา
+  const TABS = [['all', 'ทั้งหมด'], ['treat', '🩺 การรักษา'], ['weight', '⚖️ น้ำหนัก'], ['care', '🛁 ดูแล/อื่น ๆ']]
+  const inTab = (l) => tab === 'all' || (tab === 'treat' ? ['vaccine', 'vet', 'med'].includes(l.kind) : tab === 'weight' ? l.kind === 'weight' : ['groom', 'food', 'other'].includes(l.kind))
+  async function changePhoto(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(true); setErr(await uploadPetPhoto(p, file)); setBusy(false)
+  }
+  async function quickWeight(e) {
+    e.preventDefault()
+    const e2 = await addPetLog({ pet_id: p.id, kind: 'weight', day: today, value: Number(w) })
+    setErr(e2)
+    if (!e2) setW('')
+  }
   const pickKind = (k) => { const m = petLogKind(k).next; setF({ ...f, kind: k, title: '', next_due: m ? addMonthsISO(f.day, m * (k === 'vaccine' ? 1 : 1)) : '' }) }
 
   async function add(e) {
@@ -36,7 +59,30 @@ export default function Pet() {
 
   return (
     <>
-      <TopBar title={`${petKind(p.kind).emoji} ${p.name}`} sub={[petKind(p.kind).label, p.breed, petAge(p.birth_date, today), p.sex === 'm' ? 'ผู้' : p.sex === 'f' ? 'เมีย' : ''].filter(Boolean).join(' · ')} back />
+      <TopBar title={p.name} sub={[petKind(p.kind).label, p.breed, petAge(p.birth_date, today), p.sex === 'm' ? 'ผู้' : p.sex === 'f' ? 'เมีย' : ''].filter(Boolean).join(' · ')} back />
+      {/* ส่วนหัว: รูปจริงของน้อง (เปลี่ยนได้) + นับถอยหลังนัดถัดไป + บันทึกน้ำหนักเร็ว */}
+      <section className="card pet-hero">
+        <div className="pet-hero-ph">
+          <PetPhoto pet={p} size={128} />
+          <button type="button" className="chip pet-cam" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'กำลังอัปโหลด…' : '📷 เปลี่ยนรูป'}</button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={changePhoto} />
+        </div>
+        <div className="pet-hero-info">
+          {next ? (
+            <div className="pet-cd">
+              <span className="pet-cd-n">{next.days < 0 ? `+${-next.days}` : next.days}<small>{next.days < 0 ? ' วันที่เลย' : ' วัน'}</small></span>
+              <span>{petLogKind(next.log.kind).emoji} {next.log.title || petLogKind(next.log.kind).label}<br /><span className="sub">{next.days < 0 ? 'เลยกำหนดแล้ว · ' : next.days === 0 ? 'วันนี้ · ' : 'นัดวันที่ '}{shortDate(next.log.next_due)}</span></span>
+            </div>
+          ) : <div className="sub">ยังไม่มีนัด · เพิ่มบันทึกแล้วตั้ง "นัดครั้งถัดไป" ได้</div>}
+          <form className="pet-qw" onSubmit={quickWeight}>
+            <span className="sub">⚖️ {latestW ? <>ล่าสุด <b>{latestW.value} กก.</b>{prevW ? ` (${Number(latestW.value) >= Number(prevW.value) ? '+' : ''}${(Number(latestW.value) - Number(prevW.value)).toFixed(2)})` : ''} · {shortDate(latestW.day)}</> : 'ยังไม่เคยชั่ง'}</span>
+            <div className="row">
+              <input className="input num" inputMode="decimal" placeholder="น้ำหนักวันนี้ (กก.)" value={commas(w)} onChange={(e) => setW(sanitizeDecimal(e.target.value))} aria-label="น้ำหนักวันนี้ กิโลกรัม" />
+              <button className="btn primary" disabled={!Number(w)}>บันทึก</button>
+            </div>
+          </form>
+        </div>
+      </section>
       <div className="split">
         <div className="stack">
           <section className="card">
@@ -65,10 +111,13 @@ export default function Pet() {
           )}
 
           <section className="card">
-            <div className="card-head"><h2 style={{ margin: 0 }}>บันทึกทั้งหมด ({logs.length})</h2>{spent > 0 && <span className="sub">ปีนี้ใช้ไป {THB(spent)}</span>}</div>
-            {logs.length === 0 && <div className="sub">ยังไม่มีบันทึก</div>}
+            <div className="card-head"><h2 style={{ margin: 0 }}>📋 ประวัติ</h2>{spent > 0 && <span className="sub">ปีนี้ใช้ไป {THB(spent)}</span>}</div>
+            <div className="chips" style={{ flexWrap: 'wrap', marginBottom: 6 }}>
+              {TABS.map(([k, l]) => <button key={k} className={`chip ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{l} ({logs.filter((x) => (k === 'all' ? true : k === 'treat' ? ['vaccine', 'vet', 'med'].includes(x.kind) : k === 'weight' ? x.kind === 'weight' : ['groom', 'food', 'other'].includes(x.kind))).length})</button>)}
+            </div>
+            {logs.filter(inTab).length === 0 && <div className="sub">ยังไม่มีบันทึกในหมวดนี้</div>}
             <div className="list">
-              {logs.map((l) => (
+              {logs.filter(inTab).map((l) => (
                 <div key={l.id} className="item">
                   <span className="pet-ico" aria-hidden="true">{petLogKind(l.kind).emoji}</span>
                   <div className="grow">
