@@ -1363,3 +1363,17 @@ form.ab-journal { cursor: default; display: block; }
   .cl-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: stretch; }
   .cl-pair { margin-top: 0; }
 }
+
+/* ----- เกาะลอยฟ้า 3 มิติ (แบบ C Digital Twin) ----- */
+.island { position: relative; max-width: 460px; margin: 0 auto; width: 100%; }
+.island svg { display: block; width: 100%; height: auto; overflow: visible; }
+.isl-tag { font-family: var(--font); font-size: 9.5px; font-weight: 700; fill: #4c1d95; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.isl-pin { position: absolute; display: grid; line-height: 1.25; padding: 7px 11px; border-radius: 14px; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 10px 20px rgba(80, 60, 160, 0.16); max-width: 46%; }
+.isl-pin span { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.isl-pin b { font-family: var(--num); font-size: 16px; }
+.isl-pin.acc { background: var(--clay-acc); color: #fff; box-shadow: var(--clay-acc-sh); }
+.isl-pin.acc span { color: rgba(255, 255, 255, 0.85); }
+.isl-pin.tl { left: 0; top: 0; } .isl-pin.tr { right: 0; top: 30%; } .isl-pin.ml { left: 0; top: 52%; }
+.isl-pin.bl { left: 6%; bottom: 0; } .isl-pin.br { right: 0; bottom: 4%; }
+:root:not([data-theme="clay"]) .isl-pin { background: rgba(30, 27, 60, 0.85); color: #f4f4f5; border: 1px solid rgba(255, 255, 255, 0.1); }
+.cl-top { display: block !important; padding-top: 4px; }

@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { useApp } from '../lib/store'
 import { addDays, shortDate, todayISO } from '../lib/format'
-import { DAY_NAMES, annivKind, goalCurrent, goalProgress, isDone, leaveUsed, nextOccur, planStatus, remindersOn, streakOf } from '../lib/life'
+import { AREAS, DAY_NAMES, annivKind, goalCurrent, goalProgress, isDone, leaveUsed, nextOccur, planStatus, remindersOn, streakOf } from '../lib/life'
 import { CatIcon, Icon } from '../components/ui'
+import Island from '../components/Island'
 import { Link } from '../lib/router'
 
 // วันจันทร์ของสัปดาห์ (ใช้เป็น day ของ "โฟกัสสัปดาห์นี้")
 const mondayOf = (iso) => addDays(iso, -((new Date(iso + 'T00:00:00').getDay() + 6) % 7))
 const daysTo = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000)
 
+// ส่วนบนเป็นเกาะลอยฟ้า 3 มิติ (แบบ C Digital Twin ผู้ใช้เลือก ธ.ค. 2569 — แทนบัตรนับถอยหลัง + กล่อง 4 ใบ)
 // หน้าแรก "วันนี้" — แบบ A "ดินน้ำมัน 3D (Clay)" (ผู้ใช้ไม่ถูกใจแบบแผ่นเดียว/กล่องสี แล้วขอ "แบบ 3D สวย ๆ" เลือกจาก 5 แบบ ธ.ค. 2569):
 // การ์ดพองนุ่มมีแสงเงาด้านใน, บัตรนับถอยหลังม่วงไล่สีพร้อมอีโมจิใหญ่โผล่นอกการ์ด, กล่องคู่ 🔥 ต่อเนื่อง / 🎯 เป้าหมาย, ปุ่มติ๊กนูน
 // เนื้อหาเดิม: 3 เรื่องสำคัญ, ประจำวัน, สรุปวัน, โฟกัสสัปดาห์, วันสำคัญ/วันลา (ไม่มีเช็กอินอารมณ์ ผู้ใช้ตัดออก) · หัวข้อทุกอันกดเข้าหน้าของมันได้
@@ -51,6 +53,12 @@ export default function Today() {
   const showAnniv = nextAnniv && nextAnniv.n.days <= 30
   const vacQuota = Number(quotas.find((q) => q.year === year && q.kind === 'vacation')?.days ?? 0)
   const vacLeft = vacQuota - leaveUsed(notes, year).vacation
+
+  // ตึกบนเกาะ: ด้านของชีวิตที่มีเป้าหมายปีนี้ (มากสุด 3 ด้าน เรียงตามจำนวนเป้าหมาย) สูงตามความคืบหน้าเฉลี่ย
+  const buildings = AREAS.map((ar) => {
+    const gs = yearGoals.filter((g) => g.area === ar.key)
+    return { area: ar.key, label: ar.label.split('/')[0], n: gs.length, pct: gs.length ? gs.reduce((n, g) => n + goalProgress({ ...g, current: goalCurrent(g, money) }), 0) / gs.length : 0 }
+  }).filter((b) => b.n > 0).sort((a, b) => b.n - a.n).slice(0, 3)
 
   const total = todays.length + dayTasks.length
   const totalDone = doneN + dayTasks.filter((t) => t.done).length
@@ -97,25 +105,21 @@ export default function Today() {
         <Link to="/settings" className="icon-btn mobile-only" aria-label="ตั้งค่า"><Icon.gear /></Link>
       </div>
 
+      {/* เกาะลอยฟ้า 3 มิติ (แบบ C Digital Twin): ตึก = เป้าหมายแต่ละด้าน, ป้ายรอบเกาะ = ตัวเลขสำคัญ */}
       <div className="cl-top">
-        {/* บัตรนับถอยหลัง: ม่วงไล่สี นูน อีโมจิโผล่ออกนอกการ์ด */}
-        <Link to={cd.to} className="clay cl-hero">
-          <span className="cl-em" aria-hidden="true">{nextHoliday && !nextPlan ? '🌴' : '✈️'}</span>
-          <span className="cl-k">{cd.k.replace(/ [✈️🌴]+$/u, '')}{cd.title && cd.n != null ? ` · ${cd.title}` : ''}</span>
-          {cd.n != null ? <b className="cl-n">{cd.n}<small> วัน</small></b> : <b className="cl-title">{cd.title}</b>}
-          {cd.sub && <span className="cl-k">{cd.sub}</span>}
-        </Link>
-        <div className="cl-pair">
-          <Link to="/reminders" className="clay cl-tile"><span className="cl-em sm" aria-hidden="true">🔥</span><span className="cl-k">ทำติดกัน</span><b>{bestNow}<small> วัน</small></b><span className="cl-k">สูงสุด {bestEver}</span></Link>
-          <Link to="/goals" className="clay cl-tile"><span className="cl-em sm" aria-hidden="true">🎯</span><span className="cl-k">เป้าหมายปี</span><b>{yearPct}%</b><span className="cl-k">{yearGoals.filter((g) => g.done).length}/{yearGoals.length} สำเร็จ</span></Link>
-          <Link to="/reminders" className="clay cl-tile"><span className="cl-em sm" aria-hidden="true">✅</span><span className="cl-k">วันนี้ทำแล้ว</span><b>{totalDone}<small>/{total}</small></b><span className="bt-bar"><i style={{ width: `${total ? (totalDone / total) * 100 : 0}%` }} /></span></Link>
-          <Link to={showAnniv ? '/dates' : '/year'} className="clay cl-tile">
-            <span className="cl-em sm" aria-hidden="true">{showAnniv ? annivKind(nextAnniv.a.kind).emoji : '🌴'}</span>
-            {showAnniv
-              ? <><span className="cl-k">วันสำคัญถัดไป</span><b className="cl-mid">{nextAnniv.a.title}</b><span className="cl-k">{nextAnniv.n.days === 0 ? 'วันนี้!' : `อีก ${nextAnniv.n.days} วัน`}</span></>
-              : <><span className="cl-k">วันลาพักร้อน</span><b>{vacQuota ? vacLeft : '–'}<small>{vacQuota ? ' วัน' : ''}</small></b><span className="cl-k">{vacQuota ? `เหลือจาก ${vacQuota}` : 'ตั้งสิทธิ์ในแพลนทั้งปี'}</span></>}
-          </Link>
-        </div>
+        <Island
+          buildings={buildings}
+          plane={!!nextPlan}
+          pins={[
+            { pos: 'tl', to: cd.to, k: cd.n != null ? `${nextHoliday && !nextPlan ? '🌴' : '✈️'} ${cd.title}` : '✈️ นับถอยหลัง', v: cd.n != null ? `${cd.n} วัน` : 'เพิ่มแผนแรก ›' },
+            { pos: 'tr', to: '/reminders', k: '🔥 ทำติดกัน', v: `${bestNow} วัน` },
+            { pos: 'ml', to: '/goals', k: '🎯 เป้าหมายปี', v: `${yearPct}%` },
+            showAnniv
+              ? { pos: 'bl', to: '/dates', k: `${annivKind(nextAnniv.a.kind).emoji} ${nextAnniv.a.title}`, v: nextAnniv.n.days === 0 ? 'วันนี้!' : `อีก ${nextAnniv.n.days} วัน` }
+              : { pos: 'bl', to: '/year', k: '🌴 วันลาเหลือ', v: vacQuota ? `${vacLeft} วัน` : '–' },
+            { pos: 'br', to: '/reminders', k: '✅ วันนี้', v: `${totalDone}/${total}`, accent: true },
+          ]}
+        />
       </div>
 
       <div className="cl-a">
