@@ -1212,3 +1212,54 @@ form.ab-journal { cursor: default; display: block; }
 .jr-item { align-items: flex-start; }
 .jr-date { width: 40px; flex: none; text-align: center; display: grid; line-height: 1.1; }
 .jr-date b { font-size: 20px; } .jr-date span { font-size: 12px; color: var(--muted); }
+
+/* =====================================================================
+   หน้าแรกแบบ B "หัวโค้ง + แผ่นเดียว" (ผู้ใช้บอกแบบกล่องสี "ดูเป็นกล่อง ๆ" แล้วเลือกแบบนี้ ธ.ค. 2569)
+   หัวม่วงอ่อนโค้ง + แผ่นขาวแผ่นเดียว แบ่งหัวข้อด้วยเส้นบาง — ห้ามกลับไปใช้กล่องย่อยหลายสีในหน้าแรก
+   ===================================================================== */
+:root { --b-top: rgba(129, 140, 248, 0.22); --b-sheet: rgba(255, 255, 255, 0.05); }
+:root[data-theme="pastel"] { --b-top: #c7d2fe; --b-sheet: #ffffff; }
+.b-home { display: block; }
+.b-top { background: var(--b-top); margin: -16px -16px 0; padding: 18px 20px 64px; border-radius: 0 0 50% 50% / 0 0 40px 40px; }
+.b-greet { display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 13.5px; opacity: 0.8; align-items: center; position: relative; padding-right: 48px; }
+.b-greet > span.mobile-only + .desk-only + span::before { content: '· '; }
+.b-gear { position: absolute; right: 0; top: 0; }
+.b-top h1 { margin: 2px 0 0; }
+.b-cd { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 12px; color: inherit; text-decoration: none; }
+.b-cd > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.b-k { font-size: 13px; font-weight: 600; opacity: 0.7; }
+.b-title { font-size: 20px; line-height: 1.3; }
+.b-n { font-family: var(--num); font-size: 58px; font-weight: 700; line-height: 0.9; white-space: nowrap; }
+.b-n small { font-size: 15px; font-weight: 600; }
+.b-sheet { position: relative; margin: -44px -2px 0; background: var(--b-sheet); border: 1px solid var(--line); border-radius: 28px; padding: 4px 18px 10px; box-shadow: 0 12px 32px rgba(154, 52, 18, 0.1); }
+:root[data-theme="pastel"] .b-sheet { border-color: #f5ebdd; }
+.b-stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.b-stats a { color: inherit; text-decoration: none; display: grid; gap: 1px; }
+.b-stats b { font-family: var(--num); font-size: 24px; line-height: 1.2; }
+.b-stats b small { font-size: 14px; color: var(--muted); font-weight: 500; }
+.b-stats span { font-size: 12px; color: var(--muted); }
+.b-stats a + a { border-left: 1px solid var(--line); }
+.sh { padding: 14px 0 6px; border-top: 1px solid var(--line); }
+.b-cols > div > .sh:first-child { border-top: 0; }
+.sh-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.sh-head b { font-size: 16px; }
+.sh .item { padding-left: 0; padding-right: 0; border-color: var(--line); }
+.b-add { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.b-add .input { border-style: dashed; background: transparent; }
+.b-invite { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; width: 100%; padding: 10px 12px; border-radius: 14px; background: var(--t-sky); color: var(--t-ink); font-size: 14.5px; }
+.b-jr { display: grid; gap: 2px; }
+.b-line { display: flex; align-items: center; gap: 10px; padding: 6px 0; color: inherit; text-decoration: none; }
+@media (min-width: 900px) {
+  .b-top { margin: -8px 0 0; border-radius: 28px 28px 50% 50% / 28px 28px 40px 40px; padding: 22px 28px 70px; }
+  .b-sheet { margin: -48px 18px 0; padding: 4px 26px 14px; }
+  .b-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 36px; }
+  .b-cols > div + div { border-left: 1px solid var(--line); padding-left: 36px; }
+  .b-stats { max-width: 620px; margin: 0 auto; border-bottom: 0; }
+  .b-cols { border-top: 1px solid var(--line); }
+}
+.b-greet { flex-direction: column; align-items: flex-start; }
+.b-greet .mobile-only { display: inline; }
+@media (min-width: 1024px) { .b-greet { flex-direction: row; } .b-greet .b-left::before { content: '· '; } .b-greet .mobile-only { display: none !important; } }
+/* ปุ่มลบในแผ่นเดียว: ไม่มีกรอบ ไม่ให้ดูเป็นกล่อง */
+.sh .icon-btn.sm { border: 0; background: transparent; box-shadow: none; opacity: 0.45; }
+.sh .icon-btn.sm:hover { opacity: 0.9; }
