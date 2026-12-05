@@ -22,6 +22,7 @@ export default function Pet() {
   const [w, setW] = useState('') // น้ำหนักด่วน
   const [tab, setTab] = useState('all') // แท็บประวัติ
   const [busy, setBusy] = useState(false)
+  const [photoMsg, setPhotoMsg] = useState('') // ผลการเปลี่ยนรูป แสดงใต้ปุ่มทันที
   const fileRef = useRef(null)
   if (!p) return <><TopBar title="สัตว์เลี้ยง" back /><div className="card"><Empty icon="🐾" text="ไม่พบสัตว์เลี้ยงนี้" /></div></>
 
@@ -40,7 +41,12 @@ export default function Pet() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    setBusy(true); setErr(await uploadPetPhoto(p, file)); setBusy(false)
+    setBusy(true); setPhotoMsg('')
+    try {
+      const e2 = await uploadPetPhoto(p, file)
+      setPhotoMsg(e2 ? `❌ ${e2}` : '✓ เปลี่ยนรูปแล้ว')
+    } catch (x) { setPhotoMsg(`❌ ${x?.message || x}`) }
+    setBusy(false)
   }
   async function quickWeight(e) {
     e.preventDefault()
@@ -65,7 +71,8 @@ export default function Pet() {
         <div className="pet-hero-ph">
           <PetPhoto pet={p} size={128} />
           <button type="button" className="chip pet-cam" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'กำลังอัปโหลด…' : '📷 เปลี่ยนรูป'}</button>
-          <input ref={fileRef} type="file" accept="image/*" hidden onChange={changePhoto} />
+          <input ref={fileRef} type="file" accept="image/*" className="sr-file" onChange={changePhoto} aria-label="เลือกรูปน้อง" />
+          {photoMsg && <div className={`pet-photo-msg ${photoMsg.startsWith('❌') ? 'bad' : ''}`} role="status">{photoMsg}</div>}
         </div>
         <div className="pet-hero-info">
           {next ? (

@@ -9,16 +9,37 @@ export const useApp = () => useContext(Ctx)
 const EMPTY = { profile: null, goals: [], reminders: [], logs: [], plans: [], files: [], notes: [], checkins: [], annivs: [], quotas: [], pushSubs: [], tasks: [], journal: [], pets: [], petLogs: [], money: { accounts: [], balances: [], snaps: [] } }
 const BUCKET = 'life-docs'
 
-// ย่อรูปในเครื่องก่อนอัปโหลด (ประหยัดพื้นที่ + โหลดเร็ว) — ถ้าย่อไม่ได้ใช้ไฟล์เดิม
+// ย่อรูปในเครื่องก่อนอัปโหลด (ประหยัดพื้นที่ + โหลดเร็ว)
+// ลอง createImageBitmap ก่อน ถ้าไม่ได้ (เช่นรูป HEIC บางเครื่อง) ใช้ <img> ถอดรูปแทน — ถ้ายังไม่ได้ใช้ไฟล์เดิม
+async function decode(file) {
+  try { return await createImageBitmap(file) } catch { /* ลองวิธีถัดไป */ }
+  const url = URL.createObjectURL(file)
+  try {
+    const img = new Image()
+    await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url })
+    return img
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 1000) }
+}
 async function shrinkImage(file, max) {
   try {
-    const bmp = await createImageBitmap(file)
-    const k = Math.min(1, max / Math.max(bmp.width, bmp.height))
+    const src = await decode(file)
+    const w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight
+    const k = Math.min(1, max / Math.max(w0, h0))
     const c = document.createElement('canvas')
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k)
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
-    return await new Promise((ok) => c.toBlob((b) => ok(b || file), 'image/jpeg', 0.85))
+    c.width = Math.round(w0 * k); c.height = Math.round(h0 * k)
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height)
+    const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85))
+    return b || file
   } catch { return file }
+}
+// แปลข้อความผิดพลาดจากฐานข้อมูล/ที่เก็บไฟล์ให้ผู้ใช้เข้าใจ
+export function friendlyError(msg) {
+  if (!msg) return ''
+  if (/photo_path|column .* does not exist|schema cache/i.test(msg)) return 'ยังไม่ได้รัน SQL ชุดล่าสุดใน Supabase (ช่องเก็บรูปน้องยังไม่มี) — รันไฟล์ SQL ตั้งค่าอีกครั้งแล้วลองใหม่'
+  if (/bucket not found/i.test(msg)) return 'ยังไม่มีที่เก็บไฟล์ life-docs — รันไฟล์ SQL ตั้งค่าใน Supabase อีกครั้งแล้วลองใหม่'
+  if (/row-level security|policy|unauthorized|403/i.test(msg)) return 'ไม่มีสิทธิ์อัปโหลดไฟล์ — รันไฟล์ SQL ตั้งค่าใน Supabase อีกครั้ง (ส่วนสิทธิ์ของ life-docs) แล้วลองใหม่'
+  if (/exceeded|too large|413/i.test(msg)) return 'ไฟล์ใหญ่เกินไป ลองรูปอื่นหรือถ่ายใหม่'
+  return msg
 }
 
 export function AppProvider({ children }) {
@@ -167,11 +188,12 @@ export function AppProvider({ children }) {
     uploadPetPhoto: async (pet, file) => {
       const blob = await shrinkImage(file, 640)
       const path = `${userId}/pets/${pet.id}-${Date.now()}.jpg`
-      const up = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' })
-      if (up.error) return up.error.message
+      const up = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'image/jpeg' })
+      if (up.error) return friendlyError(up.error.message)
       const e2 = await run(supabase.from('life_pets').update({ photo_path: path }).eq('id', pet.id))
-      if (!e2 && pet.photo_path) await supabase.storage.from(BUCKET).remove([pet.photo_path])
-      return e2
+      if (e2) { await supabase.storage.from(BUCKET).remove([path]); return friendlyError(e2) }
+      if (pet.photo_path) await supabase.storage.from(BUCKET).remove([pet.photo_path])
+      return ''
     },
     // ลิงก์รูปแบบหมดอายุ 1 ชม. (bucket ไม่สาธารณะ)
     signedUrl: async (path) => {

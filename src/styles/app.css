@@ -1435,3 +1435,8 @@ input[type="date"].input { min-width: 0; width: 100%; }
 .pet-cd-n small { font-size: 15px; font-weight: 600; color: var(--muted); }
 .pet-qw { display: grid; gap: 6px; }
 @media (min-width: 900px) { .cl-home { grid-template-areas: "head head" "top top" "pets pets" "a b"; } }
+/* ช่องเลือกไฟล์ซ่อนแบบที่ iOS ยังเปิดได้ (ไม่ใช้ display:none) */
+.sr-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.pet-photo-msg { font-size: 13px; max-width: 220px; text-align: center; color: #059669; }
+.pet-photo-msg.bad { color: #e11d48; }
+.pet-hero-ph { position: relative; }
